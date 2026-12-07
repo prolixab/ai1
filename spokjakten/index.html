@@ -78,25 +78,20 @@ h2{font-size:1.35rem;margin:0 0 .5em}
 .walk{columns:2;font-size:10pt;margin:0;padding-left:7mm}
 .sheet .seq{font-size:9.5pt;margin-bottom:2.5mm}
 
-/* Planritningen */
-.plan{position:relative;margin:0 auto}
-.cell{position:absolute;border:.6mm solid #111;border-radius:1mm;background:#fff;padding:1.3mm 1.8mm}
-.cell .nm{font:700 9pt/1.1 Inter,Arial,sans-serif}
-.cell .meta{display:flex;align-items:center;justify-content:space-between;margin-top:1.2mm;font-size:7pt;color:#333}
-.cell .nr{display:inline-flex;align-items:center;gap:1mm}
-.cell .nr i{display:inline-block;width:8mm;height:6mm;border:.3mm solid #111;border-radius:1mm}
-.cell .mt{display:inline-flex;align-items:center;gap:.8mm;border:.3mm solid #999;border-radius:3mm;padding:0 1.5mm;background:#f2f2f2}
-.cell .slot{position:absolute;left:2.5mm;right:2.5mm;bottom:1.5mm;height:20.5mm;border:.3mm dashed #bbb;border-radius:1mm;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:7pt}
-.cell.start{border-width:1mm}
-.door{position:absolute;background:#fff;border:.4mm solid #111}
-.door.h{height:4mm}
-.door.v{width:4mm}
-.brick{position:absolute;border:.4mm solid #111;background:repeating-linear-gradient(0deg,#111 0 .35mm,#fff .35mm 1.6mm)}
-.bricktxt{position:absolute;font-size:6.5pt;font-weight:700;background:#fff;padding:0 1mm;white-space:nowrap}
-.compass{position:absolute;right:0;top:-1mm;font-size:8pt;text-align:center;line-height:1.1}
-.planhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3mm}
-.planhead .fill{font-size:9pt}
-.planhead .fill i{display:inline-block;width:32mm;border-bottom:.3mm solid #111;margin-left:1mm}
+/* Planritningen – ritas som SVG i millimeter */
+.estate{display:block}
+.estate text{font-family:Inter,Arial,sans-serif;fill:#111}
+.estate .room{font:400 4.4px "IM Fell English SC",Georgia,serif;paint-order:stroke;stroke:#fff;stroke-width:1.2px;stroke-linejoin:round}
+.estate .lbl{font-size:2.5px;font-weight:600}
+.estate .h{font-size:2.9px;font-weight:700}
+.estate .tiny{font-size:1.9px;fill:#9a9a9a}
+.estate .tag{font:italic 400 3.2px "IM Fell English SC",Georgia,serif}
+.estate .cmp{font:400 3.4px "IM Fell English SC",Georgia,serif;text-anchor:middle}
+.estate .title{font:400 8.6px "IM Fell English SC",Georgia,serif;text-anchor:middle}
+.estate .sub{font-size:2.7px;font-style:italic;text-anchor:middle;fill:#333}
+.estate .fld{font-size:3.1px;font-weight:600}
+.estate .leg{font-size:2.45px}
+.estate .cred{font-size:2.2px;fill:#555;text-anchor:middle}
 
 /* Rumskort */
 .cards{display:grid;grid-template-columns:repeat(4,46mm);grid-auto-rows:36mm;justify-content:center;margin-top:3mm}
@@ -360,33 +355,119 @@ sheet("omgangar", "Regler 2: Omgångarna", "1 per grupp", `
 </div>
 ${foot("Regler 2 av 2")}`);
 
-// 2. Planritning
+// 2. Planritning – ritad som en gammal arkitektritning (allt i millimeter)
 (function(){
-  const CW=48, CH=38, GAP=8, TOP=0;
-  const px = id => ({l: R[id].x*(CW+GAP), t: TOP+R[id].y*(CH+GAP)});
-  let h = "";
+  const VW = 281, VH = 193, Wl = 3, IW = 50, IH = 40.5, PX = IW+Wl, PY = IH+Wl;
+  const BX = (VW-(5*PX+Wl))/2, BY = 5;
+  const ix = x => BX+Wl+x*PX, iy = y => BY+Wl+y*PY;
+  const n = v => +v.toFixed(2);
+  const G = 'fill="#f3f3f3" stroke="#b9b9b9" stroke-width=".3"', GL = 'fill="none" stroke="#b9b9b9" stroke-width=".3"';
+  const rect = (x,y,w,h,r=0,a=G) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${r}" ${a}/>`;
+  const circ = (x,y,r,a=G) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${a}/>`;
+  const line = (x1,y1,x2,y2,a=GL) => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" ${a}/>`;
+  const rep = (k,f) => Array.from({length:k}, (_,i) => f(i)).join("");
+  // Bleka möbler i varje rum (lokala koordinater, rummet är 50 × 40,5)
+  const F = {
+    hall:   rep(50, i => rect(4+(i%10)*4.2, 18.5+Math.floor(i/10)*4.1, 4.2, 4.1, 0, (i+Math.floor(i/10))%2 ? G : 'fill="#fff" stroke="#d6d6d6" stroke-width=".2"')),
+    salong: rect(9,21,22,3,1)+rect(7,21,3,10,1)+rect(30,21,3,10,1)+rect(10,24,20,6,1)+`<ellipse cx="20" cy="35" rx="6.5" ry="2.4" ${G}/>`+rect(37,26,7,7,1.5)+rect(37,26,7,2,1),
+    trapp:  circ(25,29,9.5)+circ(25,29,2)+rep(14, i => { const a = i/14*2*Math.PI; return line(25+2*Math.cos(a),29+2*Math.sin(a),25+9.5*Math.cos(a),29+9.5*Math.sin(a)); }),
+    barn:   rep(3, i => rect(6+i*13.5,20,9,14,.8)+rect(7.2+i*13.5,21,6.6,3,.6)),
+    kapell: rect(19,19.5,12,2.6,.4)+line(25,19.5,25,22.1)+rep(4, i => rect(7,25+i*3.4,15,2)+rect(28,25+i*3.4,15,2)),
+    sal:    rect(6,20,38,18,0,'fill="none" stroke="#c9c9c9" stroke-width=".3" stroke-dasharray="1 .8"')+circ(25,29,5.5)+circ(25,29,1.4)+rep(8, i => { const a = i/8*2*Math.PI; return circ(25+5.5*Math.cos(a),29+5.5*Math.sin(a),1); }),
+    arbet:  rect(7,21,17,8,.6)+circ(15.5,32.5,2.4)+circ(38,27,5)+`<ellipse cx="38" cy="27" rx="5" ry="1.8" ${GL}/>`+line(38,32,38,36)+line(35,36,41,36),
+    torn:   circ(25,29,10.5)+circ(25,29,9,GL)+rect(22.5,26.5,5,5,.5),
+    bibl:   rect(5,19,40,2.4)+rep(26, i => line(6+i*1.5,19,6+i*1.5,21.4))+rect(5,36.3,40,2.4)+rep(26, i => line(6+i*1.5,36.3,6+i*1.5,38.7))+rect(16,25.5,16,7,.6)+rect(40,23,3,11)+rep(4, i => line(40,25+i*2.4,43,25+i*2.4)),
+    musik:  `<path d="M10 21.5 h15 q9 0 9 8 q0 6.5 -6.5 6.5 q-3.2 0 -5 -2.5 h-12.5 z" ${G}/>`+rect(4.5,24,3.5,7,.5)+line(12,21.5,12,34)+line(38,24,42,24)+line(40,24,40,30),
+    mat:    rect(8,26,34,6,1)+rep(6, i => rect(10+i*5.4,22.6,3,2.4,.4)+rect(10+i*5.4,33,3,2.4,.4))+rect(5,27.8,2.2,2.6,.4)+rect(42.8,27.8,2.2,2.6,.4),
+    kok:    rect(6,19.5,15,9,.6)+rep(4, i => circ(9.5+(i%2)*7,22+Math.floor(i/2)*4.2,1.4))+rect(25,26,17,9,.6)+circ(33.5,30.5,1.6),
+    servg:  rect(6,27,38,4.5,.5)+rep(8, i => circ(9+i*4.6,21.5,1))+rep(8, i => line(9+i*4.6,19,9+i*4.6,20.5)),
+    tjan:   rep(3, i => rect(6+i*14,20,7.5,15,.6)+rect(6.8+i*14,20.8,5.9,2.6,.5)),
+    skaff:  rep(3, i => line(6,23+i*6,44,23+i*6,'stroke="#b9b9b9" stroke-width=".5"')+rep(9, j => rect(7+j*4.2+(i%2)*1.2,19.6+i*6,2.4,3.2,.6))),
+    orang:  rep(6, i => { const x = 11+(i%3)*14, y = 23.5+Math.floor(i/3)*10; return circ(x,y,3)+rep(5, k => { const a = k/5*2*Math.PI; return `<ellipse cx="${n(x+3*Math.cos(a))}" cy="${n(y+3*Math.sin(a))}" rx="1.6" ry=".8" transform="rotate(${n(a*180/Math.PI)} ${n(x+3*Math.cos(a))} ${n(y+3*Math.sin(a))})" ${G}/>`; }); }),
+    vinter: rep(7, i => { const x = [9,20,33,41,13,28,40][i], y = [22,21,23,30,30,27,36][i]; return rep(5, k => { const a = k/5*2*Math.PI; return circ(x+1.6*Math.cos(a),y+1.6*Math.sin(a),1.1); })+circ(x,y,.8,'fill="#d4d4d4"'); })+rect(15,34.5,14,3,.6)
+  };
+  let walls = "", inner = "", items = "", doors = "";
   for (const id of IDS){
-    const p = px(id);
-    h += `<div class="cell${id==="hall"?" start":""}" style="left:${p.l}mm;top:${p.t}mm;width:${CW}mm;height:${CH}mm">
-      <div class="nm">${esc(R[id].n)}${id==="hall"?" · START":""}</div>
-      <div class="meta"><span class="nr">Nr <i></i></span><span class="mt" title="Mätare">h ${f1(H[id])}</span></div>
-      <div class="slot">lappen här</div></div>`;
+    const x = ix(R[id].x), y = iy(R[id].y);
+    walls += rect(x-Wl, y-Wl, IW+2*Wl, IH+2*Wl, 0, 'fill="url(#hatch)"');
+    inner += rect(x, y, IW, IH, 0, 'fill="#fff" stroke="#111" stroke-width=".3"');
+    const hv = H[id], a = Math.PI*(1-hv/5), gx = x+IW-17.5, gy = y+13;
+    items += `<g transform="translate(${n(x)} ${n(y)})">${F[id]}</g>
+      ${rect(x+4, y+18.5, 42, 20.5, 1, 'fill="none" stroke="#9a9a9a" stroke-width=".25" stroke-dasharray="1.2 .9"')}
+      <text x="${n(x+44.6)}" y="${n(y+38)}" class="tiny" text-anchor="end">lapp</text>
+      <text x="${n(x+2.8)}" y="${n(y+6)}" class="room">${esc(R[id].n)}</text>
+      <text x="${n(x+2.8)}" y="${n(y+13.1)}" class="lbl">Nr</text>${rect(x+7.4, y+8.6, 10, 6, .8, 'fill="#fff" stroke="#111" stroke-width=".35"')}
+      <path d="M${n(gx-3.6)} ${n(gy)} A3.6 3.6 0 0 1 ${n(gx+3.6)} ${n(gy)}" fill="none" stroke="#111" stroke-width=".35"/>
+      ${rep(6, k => { const t = Math.PI*(1-k/5); return line(gx+2.7*Math.cos(t), gy-2.7*Math.sin(t), gx+3.6*Math.cos(t), gy-3.6*Math.sin(t), 'stroke="#111" stroke-width=".25"'); })}
+      ${line(gx, gy, gx+3*Math.cos(a), gy-3*Math.sin(a), 'stroke="#111" stroke-width=".45" stroke-linecap="round"')}${circ(gx,gy,.6,'fill="#111"')}
+      <text x="${n(gx+5)}" y="${n(gy)}" class="h">h ${f1(hv)}</text>`;
   }
-  for (const [a,b] of DOORS){
-    const A = px(a), B = px(b);
-    if (R[a].y===R[b].y){ const l = Math.min(A.l,B.l)+CW-1, t = A.t+CH/2-2; h += `<div class="door h" style="left:${l}mm;top:${t}mm;width:${GAP+2}mm"></div>`; }
-    else { const t = Math.min(A.t,B.t)+CH-1, l = A.l+CW/2-2; h += `<div class="door v" style="left:${l}mm;top:${t}mm;height:${GAP+2}mm"></div>`; }
+  const D = 8, DS = 'fill="none" stroke="#777" stroke-width=".25"';
+  for (const [p,q] of DOORS){
+    const [a,b] = R[p].x+R[p].y < R[q].x+R[q].y ? [p,q] : [q,p];
+    if (R[a].y===R[b].y){ // dörr i en lodrät vägg, slår upp in i det vänstra rummet
+      const wx = ix(R[a].x)+IW, cy = iy(R[a].y)+IH/2, y1 = cy-D/2, y2 = cy+D/2;
+      doors += rect(wx-.2, y1, Wl+.4, D, 0, 'fill="#fff"')+line(wx,y1,wx+Wl,y1,'stroke="#111" stroke-width=".35"')+line(wx,y2,wx+Wl,y2,'stroke="#111" stroke-width=".35"')
+        + line(wx,y1,wx-D,y1,'stroke="#555" stroke-width=".35"')+`<path d="M${n(wx-D)} ${n(y1)} A${D} ${D} 0 0 0 ${n(wx)} ${n(y2)}" ${DS}/>`;
+    } else { // dörr i en vågrät vägg, slår upp in i det övre rummet
+      const wy = iy(R[a].y)+IH, cx = ix(R[a].x)+IW/2, x1 = cx-D/2, x2 = cx+D/2;
+      doors += rect(x1, wy-.2, D, Wl+.4, 0, 'fill="#fff"')+line(x1,wy,x1,wy+Wl,'stroke="#111" stroke-width=".35"')+line(x2,wy,x2,wy+Wl,'stroke="#111" stroke-width=".35"')
+        + line(x1,wy,x1,wy-D,'stroke="#555" stroke-width=".35"')+`<path d="M${n(x1)} ${n(wy-D)} A${D} ${D} 0 0 1 ${n(x2)} ${n(wy)}" ${DS}/>`;
+    }
   }
-  const S = px("skaff"); // igenmurad dörr norr om Skafferiet
-  h += `<div class="brick" style="left:${S.l+CW/2-2.5}mm;top:${S.t-GAP-.5}mm;width:5mm;height:${GAP+1}mm"></div>
-        <div class="bricktxt" style="left:${S.l+CW/2+3}mm;top:${S.t-GAP/2-1.8}mm">igenmurad – ingen dörr</div>`;
-  const W = 5*CW+4*GAP, HH = 4*CH+3*GAP;
+  // Igenmurad dörr mellan Vinterträdgården och Skafferiet
+  const bwy = iy(0)+IH, bcx = ix(4)+IW/2;
+  doors += rect(bcx-8, bwy-.3, 16, Wl+.6, 0, 'fill="url(#brick)" stroke="#111" stroke-width=".35"');
+  // Ytterdörr, trappsteg och grusgång
+  const hx = ix(2)+IW/2, hy = iy(3)+IH, FD = 11;
+  let out = rect(hx-FD/2, hy-.2, FD, Wl+.4, 0, 'fill="#fff"')
+    + `<path d="M${n(hx-FD/2)} ${n(hy+Wl)} v${FD/2} A${FD/2} ${FD/2} 0 0 0 ${n(hx)} ${n(hy+Wl)}" ${DS}/><path d="M${n(hx+FD/2)} ${n(hy+Wl)} v${FD/2} A${FD/2} ${FD/2} 0 0 1 ${n(hx)} ${n(hy+Wl)}" ${DS}/>`
+    + rep(3, i => rect(hx-FD/2-2-i*1.6, hy+Wl+i*1.6, FD+4+i*3.2, 1.6, 0, 'fill="#fff" stroke="#111" stroke-width=".3"'))
+    + rect(hx-8.5, hy+Wl+4.8, 17, VH-1.5-(hy+Wl+4.8), 0, 'fill="url(#gravel)"')
+    + `<text x="${n(hx+11)}" y="${n(hy+Wl+6.5)}" class="tag">Ingång</text>`;
+  // Trädgård och kompassros i hörnet mellan Kapellet och Entréhallen
+  const cx = ix(1)+IW/2, cy = iy(3)+IH/2-1;
+  let s = 7;
+  const rnd = () => (s = s*16807 % 2147483647) / 2147483647;
+  const tree = (x,y,r) => rep(7, k => { const a = k/7*2*Math.PI; return circ(x+r*.55*Math.cos(a), y+r*.55*Math.sin(a), r*.55, 'fill="#efefef" stroke="#bdbdbd" stroke-width=".25"'); })+circ(x,y,r*.55,'fill="#f7f7f7" stroke="none"');
+  let garden = "";
+  [[cx-19,cy-13,4.2],[cx+19,cy-12,3.6],[cx-20,cy+12,3.4],[cx+19,cy+13,4],[cx-8,cy+17,2.6],[cx+7,cy-17,2.4]].forEach(([x,y,r]) => garden += tree(x+rnd()*1.5,y+rnd()*1.5,r));
+  const star = (r1,r2,k,rot,fill) => { let d = ""; for (let i=0;i<k*2;i++){ const a = rot+i*Math.PI/k, r = i%2 ? r2 : r1; d += (i?"L":"M")+n(cx+r*Math.sin(a))+" "+n(cy-r*Math.cos(a)); } return `<path d="${d}Z" fill="${fill}" stroke="#111" stroke-width=".3"/>`; };
+  garden += circ(cx,cy,11,'fill="#fff" stroke="#111" stroke-width=".3"')+circ(cx,cy,9.8,'fill="none" stroke="#111" stroke-width=".15"')
+    + star(8,2,4,Math.PI/4,"#fff")+star(10.5,2.6,4,0,"#111")+star(10.5,2.6,4,0,"none")
+    + `<path d="M${cx} ${n(cy-10.5)} L${n(cx+2.6*Math.SQRT1_2)} ${n(cy-2.6*Math.SQRT1_2)} L${cx} ${cy}Z" fill="#fff"/>`
+    + circ(cx,cy,1,'fill="#fff" stroke="#111" stroke-width=".3"')
+    + `<text x="${cx}" y="${n(cy-12.3)}" class="cmp">N</text><text x="${cx}" y="${n(cy+15.2)}" class="cmp">S</text><text x="${n(cx+13.2)}" y="${n(cy+1.4)}" class="cmp">Ö</text><text x="${n(cx-13.2)}" y="${n(cy+1.4)}" class="cmp">V</text>`;
+  // Titelruta i hörnet nere till höger
+  const tx = ix(3)-1, ty = iy(3)+.5, tw = ix(4)+IW+Wl-tx, th = IH-1, tc = tx+tw/2;
+  const corner = (x,y,sx,sy) => `<path d="M${n(x)} ${n(y+sy*5)} L${n(x)} ${n(y)} L${n(x+sx*5)} ${n(y)} M${n(x+sx*1.4)} ${n(y+sy*1.4)} m0 0" fill="none" stroke="#111" stroke-width=".3"/>`+circ(x+sx*1.6,y+sy*1.6,.6,'fill="#111"');
+  const cart = rect(tx,ty,tw,th,0,'fill="#fff" stroke="#111" stroke-width=".7"')+rect(tx+1.2,ty+1.2,tw-2.4,th-2.4,0,'fill="none" stroke="#111" stroke-width=".2"')
+    + corner(tx+2.6,ty+2.6,1,1)+corner(tx+tw-2.6,ty+2.6,-1,1)+corner(tx+2.6,ty+th-2.6,1,-1)+corner(tx+tw-2.6,ty+th-2.6,-1,-1)
+    + `<text x="${n(tc)}" y="${n(ty+10)}" class="title">Gråskogs herrgård</text>
+       <text x="${n(tc)}" y="${n(ty+14.6)}" class="sub">Planritning över bottenvåningen · Spökjakten</text>`
+    + line(tc-30,ty+16.7,tc-2,ty+16.7,'stroke="#111" stroke-width=".2"')+line(tc+2,ty+16.7,tc+30,ty+16.7,'stroke="#111" stroke-width=".2"')
+    + `<path d="M${n(tc)} ${n(ty+15.6)} l1.1 1.1 -1.1 1.1 -1.1 -1.1z" fill="#111"/>`
+    + `<text x="${n(tx+8.5)}" y="${n(ty+23)}" class="fld">Omgång</text>${line(tx+19,ty+23.4,tx+34,ty+23.4,'stroke="#111" stroke-width=".25"')}
+       <text x="${n(tx+39)}" y="${n(ty+23)}" class="fld">Grupp</text>${line(tx+50,ty+23.4,tx+tw-6,ty+23.4,'stroke="#111" stroke-width=".25"')}`
+    + `<g transform="translate(${n(tx+8.5)} ${n(ty+26.6)})">
+         <rect x="0" y="0" width="5" height="2.4" fill="url(#hatch)"/><rect x="1.2" y="-.1" width="2.6" height="2.6" fill="#fff"/><line x1="1.2" y1="0" x2="1.2" y2="2.4" stroke="#111" stroke-width=".3"/><line x1="3.8" y1="0" x2="3.8" y2="2.4" stroke="#111" stroke-width=".3"/>
+         <text x="7" y="2.1" class="leg">Dörr</text>
+         <rect x="24" y="-.1" width="6" height="2.6" fill="url(#brick)" stroke="#111" stroke-width=".3"/><text x="31.5" y="2.1" class="leg">Igenmurad – ingen dörr</text>
+         <rect x="0" y="3.9" width="5" height="2.8" rx=".5" fill="#fff" stroke="#111" stroke-width=".3"/><text x="7" y="6.2" class="leg">Nr = i vilken ordning rummet öppnades</text>
+         <path d="M0 10.6 A2.5 2.5 0 0 1 5 10.6" fill="none" stroke="#111" stroke-width=".3"/><line x1="2.5" y1="10.6" x2="4" y2="8.9" stroke="#111" stroke-width=".35"/>
+         <text x="7" y="10.4" class="leg">h = mätaren: avståndet fågelvägen till Vinterträdgården (omgång 3)</text>
+       </g>`;
+  const defs = `<defs>
+    <pattern id="hatch" width="1.1" height="1.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.1" height="1.1" fill="#fff"/><line x1="0" y1="0" x2="0" y2="1.1" stroke="#111" stroke-width=".5"/></pattern>
+    <pattern id="brick" width="3" height="1.6" patternUnits="userSpaceOnUse"><rect width="3" height="1.6" fill="#fff"/><path d="M0 .8 H3 M0 1.6 H3 M1.5 0 V.8 M0 .8 V1.6 M3 .8 V1.6" stroke="#111" stroke-width=".22"/></pattern>
+    <pattern id="gravel" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".22" fill="#999"/><circle cx="1.5" cy="1.4" r=".18" fill="#aaa"/></pattern>
+  </defs>`;
+  const frame = rect(.6,.6,VW-1.2,VH-1.2,0,'fill="none" stroke="#111" stroke-width=".6"')+rect(1.8,1.8,VW-3.6,VH-3.6,0,'fill="none" stroke="#111" stroke-width=".18"');
+  const outline = IDS.map(id => rect(ix(R[id].x)-Wl, iy(R[id].y)-Wl, IW+2*Wl, IH+2*Wl, 0, 'fill="none" stroke="#111" stroke-width="1"')).join("");
   sheet("plan", "Planritning", "1 per omgång, eller 1 i plastficka", `
-  <div class="planhead"><h2 style="margin:0">Gråskogs herrgård</h2>
-    <div class="fill">Omgång <i style="width:12mm"></i> &nbsp; Grupp <i></i></div>
-    <div class="fill" style="font-size:8pt;text-align:right">N ↑ &nbsp; Dörrar = små rutor mellan rummen<br>h = grevinnans mätare (omgång 3)</div></div>
-  <div class="plan" style="width:${W}mm;height:${HH}mm">${h}</div>
-  ${foot("Planritning")}`, true);
+  <svg class="estate" viewBox="0 0 ${VW} ${VH}" width="${VW}mm" height="${VH}mm" role="img" aria-label="Planritning över Gråskogs herrgård med 17 rum och dörrarna mellan dem">
+    ${defs}${frame}${garden}${outline}${walls}${inner}${items}${doors}${out}${cart}
+  </svg>`, true);
 })();
 
 // 3. Rumskort

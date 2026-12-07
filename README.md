@@ -25,6 +25,8 @@ Digitalt kursmaterial för **AI 1** på Teknikprogrammet vid Erik Dahlbergsgymna
 │   └── index.html      ← Algoritmer (fem krav, byggstenar, pseudokod, Ordo)
 ├── grafer/
 │   └── index.html      ← Grafer och träd (bygg grafer, BFS, DFS, Dijkstra, trädgenomgångar)
+├── herrgarden/
+│   └── index.html      ← Gråskogs herrgård (textäventyr om sökalgoritmer)
 ├── bias/
 │   ├── index.html      ← Bias i AI (skev data, proxyer, rättvisemått, återkopplingsloopar)
 │   └── larare.html     ← Lärarhandledning till Bias i AI

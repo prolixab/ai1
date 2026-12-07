@@ -27,6 +27,9 @@ Digitalt kursmaterial för **AI 1** på Teknikprogrammet vid Erik Dahlbergsgymna
 │   └── index.html      ← Grafer och träd (bygg grafer, BFS, DFS, Dijkstra, trädgenomgångar)
 ├── herrgarden/
 │   └── index.html      ← Gråskogs herrgård (textäventyr om sökalgoritmer)
+├── bfs-bedomning/
+│   ├── index.html      ← Bredden först: teori, övningar och kunskapsbedömning (lämnas in via Framsteg)
+│   └── larare.html     ← Lärarhandledning och facit per elev
 ├── spokjakten/
 │   └── index.html      ← Spökjakten (pappersspel om sökalgoritmer, att skriva ut)
 ├── bias/

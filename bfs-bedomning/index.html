@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bredden först – AI 1</title>
+<meta name="description" content="Bredden först (BFS): teori, övningar och en kunskapsbedömning med interaktiva uppgifter.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315171c'/><circle cx='16' cy='8' r='3.4' fill='%23fff'/><circle cx='8' cy='17' r='3.4' fill='%237ea2ff'/><circle cx='24' cy='17' r='3.4' fill='%237ea2ff'/><circle cx='16' cy='26' r='3.4' fill='%23f0ad2e'/><path d='M14 10 9.6 14.6M18 10l4.4 4.6M10 19.6l4.2 4.2M22 19.6l-4.2 4.2' stroke='%23fff' stroke-width='1.6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="bfs.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="back" href="../moment/algoritmer/">← Algoritmer och sökning</a>
+  <h1>Bredden först</h1>
+  <p class="lead">Läs teorin, öva med nya grafer så många gånger du vill, och gör sedan kunskapsbedömningen. Den lämnas in digitalt till din lärare.</p>
+  <div class="toprow">
+    <nav class="tabs" aria-label="Delar">
+      <a href="#teori" data-tab="teori">1. Teori</a>
+      <a href="#ova" data-tab="ova">2. Öva</a>
+      <a href="#bedomning" data-tab="bedomning">3. Kunskapsbedömning</a>
+    </nav>
+    <span class="fs-slot" id="fsSlot"></span>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- ================= TEORI ================= -->
+<section class="view" id="teori" aria-label="Teori">
+  <div class="sec">
+    <h2><span class="n">1</span>Ett sökproblem</h2>
+    <p>Många problem handlar om att hitta en väg: från ett rum till ett annat, från en station till en annan, från ett läge i ett spel till ett annat. Vi ritar sådana problem som en <b>graf</b>.</p>
+    <div class="terms">
+      <div><b>Nod</b>Ett läge man kan vara i, till exempel ett rum. Här ritad som en cirkel med en bokstav.</div>
+      <div><b>Kant</b>Ett streck mellan två noder: man kan gå direkt mellan dem i ett steg.</div>
+      <div><b>Grannar</b>De noder man kommer till i ett steg. Vi tar alltid grannarna i bokstavsordning.</div>
+      <div><b>Start och mål</b>Var sökningen börjar och vad den letar efter.</div>
+    </div>
+    <div id="g1"></div>
+    <div class="check" data-check="0"></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">2</span>Idén: sök i ringar</h2>
+    <p>Bredden först (på engelska <i>breadth-first search</i>, BFS) söker försiktigt. Först tittar den på alla noder som ligger <b>ett</b> steg från start, sedan på alla som ligger <b>två</b> steg bort, sedan tre – som ringar på vattnet. Den går aldrig längre bort förrän allt närmare är undersökt.</p>
+    <div id="g2"></div>
+    <div class="legend"><span><i class="lg" style="background:var(--r1)"></i>1 steg</span><span><i class="lg" style="background:var(--r2)"></i>2 steg</span><span><i class="lg" style="background:var(--r3)"></i>3 steg</span></div>
+    <div class="check" data-check="1"></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">3</span>Kön håller ordning</h2>
+    <p>För att söka i ringar använder BFS en <b>kö</b>, precis som kön i en affär: den som har väntat längst kommer först. Nya noder ställer sig <b>sist</b> i kön (IN), och nästa nod tas alltid <b>först</b> i kön (UT).</p>
+    <div class="terms">
+      <div><b>Upptäckt</b>Noden har lagts in i kön. Den läggs bara in en gång.</div>
+      <div><b>Öppnad</b>Noden har tagits ut ur kön, och dess grannar har undersökts.</div>
+      <div><b>Förälder (Kom från)</b>Den nod som en nod upptäcktes från.</div>
+    </div>
+    <div class="check" data-check="2"></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">4</span>Se BFS arbeta</h2>
+    <p>Här söker BFS från <b>A</b> till <b>H</b>. Stega dig igenom och håll koll på kön. Pilarna visar varje nods förälder, och talet vid noden är hur många steg den ligger från A.</p>
+    <div class="player" id="player">
+      <div id="pGraph"></div>
+      <div class="vq" aria-label="Kön"><span class="end">↑ UT – tas härnäst</span><div class="pipe" id="pQueue"></div><span class="end">↑ IN – nya läggs sist</span></div>
+      <div class="log" id="pLog" aria-live="polite"></div>
+      <div class="ctrl">
+        <button class="btn" id="pBack" type="button">← Bakåt</button>
+        <button class="btn primary" id="pNext" type="button">Nästa steg →</button>
+        <button class="btn" id="pAll" type="button">Visa hela</button>
+        <button class="btn" id="pReset" type="button">Börja om</button>
+        <span class="stepno" id="pNo"></span>
+      </div>
+    </div>
+    <div class="legend"><span><i class="lg done"></i>Öppnad</span><span><i class="lg inq"></i>I kön</span><span><i class="lg undisc"></i>Inte upptäckt</span><span><i class="lg cur"></i>Tas ut nu</span></div>
+    <h3>Algoritmen</h3>
+<pre class="code"><span class="k">lägg</span> start i kön och markera den som upptäckt
+<span class="k">så länge</span> kön inte är tom:
+    <span class="k">ta ut</span> noden som står först i kön          <span class="c"># den har väntat längst</span>
+    <span class="k">om</span> noden är målet: klart!                  <span class="c"># följ Kom från baklänges</span>
+    <span class="k">för varje</span> granne, i bokstavsordning:
+        <span class="k">om</span> grannen inte är upptäckt:
+            markera grannen som upptäckt
+            Kom från[granne] = noden
+            <span class="k">lägg</span> grannen sist i kön
+<span class="k">om</span> kön tar slut: det finns ingen väg</pre>
+    <p>Lägg märke till att målet testas när en nod <b>tas ut</b> ur kön, inte när den läggs in.</p>
+    <div class="check" data-check="3"></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">5</span>Hitta vägen</h2>
+    <p>När målet tas ut ur kön vet BFS att det finns en väg – men inte vilken. Den hittar man genom att följa <b>Kom från</b> baklänges: från målet till dess förälder, till föräldern till den, och så vidare ända till start. Sedan läser man vägen åt andra hållet.</p>
+    <div id="g5"></div>
+    <div class="check" data-check="4"></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="n">6</span>Vad BFS kan – och inte kan</h2>
+    <div class="terms">
+      <div><b>Hittar alltid en väg</b>Om det finns en väg hittar BFS den. Tar kön slut finns det ingen väg.</div>
+      <div><b>Minst antal steg</b>Noderna tas ut i ordning efter avstånd. Första gången målet tas ut har det därför nåtts med så få steg som möjligt.</div>
+      <div><b>Kön kan bli enorm</b>Har varje nod <i>b</i> nya grannar finns det <i>b</i> · <i>b</i> · … = <i>b</i><sup><i>d</i></sup> noder på avstånd <i>d</i>. Med 10 grannar och avstånd 6 är det en miljon noder.</div>
+      <div><b>Steg, inte kilometer</b>BFS räknar antalet steg. Är vissa steg längre än andra hittar BFS inte alltid den kortaste vägen i till exempel kilometer.</div>
+    </div>
+    <div class="check" data-check="5"></div>
+    <p style="margin-top:18px"><a class="btn primary" href="#ova" style="text-decoration:none;display:inline-block">Gå vidare och öva →</a></p>
+  </div>
+</section>
+
+<!-- ================= ÖVA ================= -->
+<section class="view" id="ova" aria-label="Öva" hidden>
+  <h2>Öva</h2>
+  <p class="lead">Här är samma sorters uppgifter som i kunskapsbedömningen, men med nya grafer varje gång. Tryck <b>Rätta</b> för att se hur det gick och <b>Visa lösning</b> om du kör fast. Inget av det här skickas till läraren.</p>
+  <div id="practice"></div>
+</section>
+
+<!-- ================= BEDÖMNING ================= -->
+<section class="view" id="bedomning" aria-label="Kunskapsbedömning" hidden>
+  <div id="test"></div>
+</section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="wrap"><span id="barTxt"></span><span class="meter" aria-hidden="true"><i id="barMeter"></i></span><button class="btn primary" id="submitBtn" type="button">Lämna in</button></div></div>
+<dialog class="confirm" id="confirm">
+  <h3>Lämna in?</h3>
+  <p id="confirmTxt"></p>
+  <p>När du har lämnat in kan du inte ändra dina svar.</p>
+  <div class="tools" style="justify-content:flex-end"><button class="btn" type="button" id="cNo">Fortsätt svara</button><button class="btn primary" type="button" id="cYes">Lämna in</button></div>
+</dialog>
+
+<script src="../shared/framsteg.js"></script>
+<script src="bfs.js"></script>
+<script>
+{
+const B = window.BFSB, $ = (id) => document.getElementById(id);
+const MATERIAL = "bfs-bedomning";
+
+/* ================= Flikar ================= */
+function showTab() {
+  const t = (location.hash || "#teori").slice(1), tab = ["teori", "ova", "bedomning"].includes(t) ? t : "teori";
+  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== tab));
+  document.querySelectorAll(".tabs a").forEach((a) => (a.getAttribute("data-tab") === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  if (tab === "ova") renderPractice();
+  if (tab === "bedomning") renderTest();
+  $("bar").hidden = !(tab === "bedomning" && T.state === "running");
+  if (location.hash && ["#teori", "#ova", "#bedomning"].includes(location.hash)) window.scrollTo({ top: 0 });
+}
+addEventListener("hashchange", showTab);
+
+/* ================= Teori: exempelgrafen ================= */
+function makeG(pos, edges) {
+  const nodes = Object.entries(pos).map(([id, [x, y]]) => ({ id, x, y })), adj = {};
+  nodes.forEach((n) => (adj[n.id] = []));
+  edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+  Object.values(adj).forEach((l) => l.sort());
+  return { nodes, edges, adj, pos: Object.fromEntries(nodes.map((n) => [n.id, n])) };
+}
+const DG = makeG({ A: [52, 148], B: [148, 66], C: [148, 232], D: [252, 40], E: [252, 148], F: [252, 256], G: [350, 82], H: [350, 214] },
+  [["A", "B"], ["A", "C"], ["B", "D"], ["B", "E"], ["C", "E"], ["C", "F"], ["D", "G"], ["E", "G"], ["E", "H"], ["F", "H"]]);
+const RUN = B.bfs(DG, "A", "H"), DIST = B.bfs(DG, "A").dist;
+$("g1").innerHTML = B.graphSVG(DG, { tag: { A: "start", H: "mål" } });
+$("g2").innerHTML = B.graphSVG(DG, { badge: DIST, cls: Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, d ? "ring" + d : ""])), tag: { A: "start" } });
+const PATH = B.pathTo(RUN.parent, "H"), PE = new Set(PATH.slice(1).map((x, i) => [PATH[i], x].sort().join("-")));
+$("g5").innerHTML = B.graphSVG(DG, { arrows: Object.fromEntries(Object.entries(RUN.parent).filter(([, p]) => p)), pathEdges: PE, badge: DIST, tag: { A: "start", H: "mål" } });
+
+let step = 0;
+function drawPlayer() {
+  const opened = RUN.order.slice(0, step), q = step ? RUN.steps[step - 1].queue : ["A"], cur = step ? RUN.order[step - 1] : null;
+  const seen = new Set(["A", ...opened, ...q]), cls = {}, badge = {}, arrows = {};
+  DG.nodes.forEach(({ id }) => { cls[id] = opened.includes(id) ? "done" : q.includes(id) ? "inq" : "undisc"; if (seen.has(id)) { badge[id] = DIST[id]; if (RUN.parent[id]) arrows[id] = RUN.parent[id]; } });
+  if (cur) cls[cur] += " cur";
+  const done = cur === "H";
+  $("pGraph").innerHTML = B.graphSVG(DG, { cls, badge, arrows, pathEdges: done ? PE : new Set(), tag: { A: "start", H: "mål" } });
+  $("pQueue").innerHTML = q.length ? q.map((x) => `<span>${x}</span>`).join("") : `<span class="empty">tom</span>`;
+  let msg;
+  if (!step) msg = "Start: <b>A</b> läggs i kön och markeras som upptäckt.";
+  else { const s = RUN.steps[step - 1]; msg = `Steg ${step}: <b>${s.taken}</b> tas ut ur kön. `;
+    msg += done ? `Det är målet! Följ <i>Kom från</i> baklänges: H ← E ← B ← A. Vägen är <b>${PATH.join(" → ")}</b>, ${PATH.length - 1} steg.`
+      : s.added.length ? `Nya grannar: <b>${s.added.join(", ")}</b>. De markeras som upptäckta, får ${s.taken} som förälder och läggs sist i kön.` : "Alla grannar är redan upptäckta, så inget läggs in i kön."; }
+  $("pLog").innerHTML = msg;
+  $("pNo").textContent = `Steg ${step} av ${RUN.steps.length}`;
+  $("pBack").disabled = !step; $("pNext").disabled = $("pAll").disabled = step === RUN.steps.length;
+}
+$("pNext").onclick = () => { step++; drawPlayer(); };
+$("pBack").onclick = () => { step--; drawPlayer(); };
+$("pAll").onclick = () => { step = RUN.steps.length; drawPlayer(); };
+$("pReset").onclick = () => { step = 0; drawPlayer(); };
+drawPlayer();
+
+const CHECKS = [
+  ["Vilka är grannar till E i grafen ovan?", ["B, C, G och H", "B och C", "G och H", "A, B och C"], 0, "E har kanter till B, C, G och H."],
+  ["Vilka noder ligger två steg från A?", ["B och C", "D, E och F", "G och H", "D och G"], 1, "B och C ligger ett steg bort, och deras nya grannar D, E och F ligger två steg bort."],
+  ["Kön är C, E (C står först). C tas ut och har en ny granne: F. Hur ser kön ut nu?", ["F, E", "C, E, F", "E, F", "E"], 2, "C har tagits ut, och F ställer sig sist: E, F."],
+  ["I vilken ordning tar BFS ut noderna i exemplet?", ["A B D G E H", "A B C D E F G H", "A C F H", "A B E H"], 1, "Först A, sedan ring 1 (B, C), ring 2 (D, E, F) och ring 3 (G, H)."],
+  ["Vilken väg hittar BFS från A till H?", ["A → C → F → H", "A → C → E → H", "A → B → E → H", "A → B → D → G → H"], 2, "H upptäcktes från E, E från B och B från A."],
+  ["Varför har vägen som BFS hittar alltid minst antal steg?", ["BFS jämför alla vägar när den är klar.", "BFS väljer alltid den granne som ligger närmast målet.", "Noderna tas ut i ordning efter avstånd, så målet nås första gången via så få steg som möjligt.", "Det har den inte alltid."], 2, "Kön gör att varje ring undersöks klart innan nästa påbörjas."],
+];
+document.querySelectorAll("[data-check]").forEach((el) => {
+  const [q, opts, right, why] = CHECKS[+el.dataset.check]; let val = null;
+  const draw = () => { el.innerHTML = `<p>Kolla att du förstått: ${q}</p>${B.mcHTML("c", opts, val)}${val == null ? "" : `<p class="fb ${val === right ? "ok" : "bad"}">${val === right ? "Rätt! " : "Inte riktigt. "}${why}</p>`}`; };
+  el.onclick = (e) => { const b = e.target.closest("[data-a=c]"); if (!b) return; val = +b.dataset.v; draw(); el.querySelector(`[data-v="${val}"]`).focus(); };
+  draw();
+});
+
+/* ================= Öva ================= */
+let practiceDone = false;
+function renderPractice() {
+  if (practiceDone) return; practiceDone = true;
+  const box = $("practice");
+  B.PRACTICE.forEach((id, i) => {
+    const card = document.createElement("article"); card.className = "task"; box.appendChild(card);
+    let data, ans, locked = false;
+    const fresh = () => { data = B.Q[id].gen(B.rng(Math.random() * 4294967296)); ans = B.Q[id].blank(); locked = false; draw(); };
+    function draw(res) {
+      card.innerHTML = `<header><span class="no">Övning ${i + 1}</span><h3>${B.Q[id].title}</h3></header><div class="body"></div>
+        ${res ? `<div class="result ${res.score === B.Q[id].pts ? "ok" : "bad"}"><b>${res.score} av ${B.Q[id].pts} poäng.</b><ul>${res.parts.map(([ok, t]) => `<li>${ok ? "✓" : "✗"} ${B.esc(t)}</li>`).join("")}</ul></div>` : ""}
+        <div class="tools"><button class="btn primary" type="button" data-t="check">Rätta</button><button class="btn" type="button" data-t="show">Visa lösning</button><button class="btn" type="button" data-t="new">Ny uppgift</button></div>`;
+      B.Q[id].view(card.querySelector(".body"), data, ans, { locked, onChange() {} });
+      card.querySelector(".tools").onclick = (e) => { const t = e.target.closest("[data-t]"); if (!t) return;
+        if (t.dataset.t === "check") draw(B.Q[id].grade(data, ans));
+        if (t.dataset.t === "show") { ans = B.Q[id].solution(data); locked = true; draw(); }
+        if (t.dataset.t === "new") fresh(); };
+    }
+    fresh();
+  });
+}
+
+/* ================= Kunskapsbedömning ================= */
+const T = { state: "gate" };
+const store = {
+  key: (id) => "bfs-bedomning|" + B.seedFor(id.classCode, id.nick),
+  load(id) { try { return JSON.parse(localStorage.getItem(this.key(id))) || null; } catch (e) { return null; } },
+  save(id, v) { try { localStorage.setItem(this.key(id), JSON.stringify(v)); } catch (e) { /* ingen lagring */ } },
+};
+const ident = () => (window.Framsteg && Framsteg.identity()) || null;
+const MANIFEST = () => ({ id: MATERIAL, title: "Bredden först – kunskapsbedömning", url: location.origin + location.pathname,
+  groups: [{ id: "E", title: "E-nivå" }, { id: "C", title: "C-nivå" }, { id: "A", title: "A-nivå" }, { id: "inl", title: "Inlämning" }],
+  items: B.ORDER.map((id, i) => ({ id, title: `${i + 1}. ${B.Q[id].title}`, group: B.Q[id].level, kind: "quiz" })).concat([{ id: "inlamnad", title: "Inlämnad", group: "inl", kind: "chapter" }]) });
+function report(results) {
+  if (!window.Framsteg) return;
+  const items = { inlamnad: { s: "c" } };
+  results.forEach((r) => (items[r.id] = { s: r.score === r.max ? "c" : "v", score: r.score, max: r.max }));
+  Framsteg.report(MATERIAL, items, MANIFEST());
+}
+
+function renderTest() {
+  const box = $("test"), id = ident();
+  if (!id) {
+    T.state = "gate";
+    box.innerHTML = `<div class="gate"><h2>Kunskapsbedömning: Bredden först</h2>
+      <p>Bedömningen lämnas in digitalt till din lärare. Koppla dig först till din klass med klasskoden från läraren och ditt smeknamn.</p>
+      <p><button class="btn primary" type="button" id="connect">Koppla till klassen</button></p>
+      <p class="status">Använd samma smeknamn som i resten av kursen. Din lärare vet vem som är vem.</p></div>`;
+    $("connect").onclick = () => Framsteg.openDialog(renderTest);
+    return;
+  }
+  T.id = id; T.test = B.makeTest(id.classCode, id.nick);
+  T.saved = store.load(id) || { answers: {}, started: false, submitted: false };
+  if (T.saved.submitted) return renderResult();
+  if (!T.saved.started) {
+    T.state = "gate";
+    box.innerHTML = `<div class="gate"><h2>Kunskapsbedömning: Bredden först</h2>
+      <p>Du är kopplad som <b>${B.esc(id.nick)}</b>${id.className ? " i <b>" + B.esc(id.className) + "</b>" : ""}.</p>
+      <ul><li>Bedömningen har <b>15 uppgifter</b> och tar ungefär 40 minuter.</li>
+        <li>Graferna är gjorda just för dig, så dina grannar har andra grafer.</li>
+        <li>Grannarna tas alltid i bokstavsordning, och målet testas när en nod tas ut ur kön.</li>
+        <li>Dina svar sparas i webbläsaren medan du arbetar. Använd samma dator hela tiden.</li>
+        <li>Du får inget facit under tiden. När du är klar trycker du på <b>Lämna in</b> – sedan går svaren inte att ändra.</li></ul>
+      <p><button class="btn primary" type="button" id="start">Starta kunskapsbedömningen</button></p></div>`;
+    $("start").onclick = () => { T.saved.started = true; T.saved.startedAt = Date.now(); store.save(T.id, T.saved); renderTest(); };
+    return;
+  }
+  T.state = "running";
+  box.innerHTML = `<h2>Kunskapsbedömning: Bredden först</h2><p class="lead">Svara på alla 15 uppgifter. Grannarna tas i bokstavsordning, och målet testas när en nod tas ut ur kön.</p><div id="tasks"></div>`;
+  const tasks = $("tasks");
+  T.test.forEach(({ id: qid, data }, i) => {
+    const q = B.Q[qid], card = document.createElement("article"); card.className = "task"; card.id = "u" + (i + 1);
+    card.innerHTML = `<header><span class="no">Uppgift ${i + 1}</span><h3>${q.title}</h3><span class="pts">${q.pts} poäng</span></header><div class="body"></div>`;
+    tasks.appendChild(card);
+    const ans = T.saved.answers[qid] || (T.saved.answers[qid] = q.blank());
+    q.view(card.querySelector(".body"), data, ans, { locked: false, onChange: () => { store.save(T.id, T.saved); updateBar(); } });
+  });
+  updateBar();
+  $("bar").hidden = false;
+}
+function updateBar() {
+  const n = T.test.filter(({ id }) => B.answered(id, T.saved.answers[id])).length;
+  $("barTxt").textContent = `${n} av 15 uppgifter påbörjade`;
+  $("barMeter").style.width = (n / 15) * 100 + "%";
+  T.started = n;
+}
+$("submitBtn").onclick = () => {
+  const left = 15 - (T.started || 0);
+  $("confirmTxt").textContent = left ? `Du har inte börjat på ${left} ${left === 1 ? "uppgift" : "uppgifter"}. De ger 0 poäng.` : "Du har svarat på alla uppgifter.";
+  $("confirm").showModal();
+};
+$("cNo").onclick = () => $("confirm").close();
+$("cYes").onclick = () => {
+  $("confirm").close();
+  const results = B.gradeAll(T.test, T.saved.answers);
+  T.saved.submitted = true; T.saved.submittedAt = Date.now(); T.saved.results = results.map(({ id, score, max }) => ({ id, score, max }));
+  store.save(T.id, T.saved);
+  report(T.saved.results);
+  renderResult();
+  window.scrollTo({ top: 0 });
+};
+function renderResult() {
+  T.state = "done"; $("bar").hidden = true;
+  const r = T.saved.results, sum = r.reduce((s, x) => s + x.score, 0), max = r.reduce((s, x) => s + x.max, 0), d = new Date(T.saved.submittedAt);
+  $("test").innerHTML = `<div class="gate"><h2>Inlämnad</h2>
+    <p><b>${B.esc(T.id.nick)}</b>${T.id.className ? " · " + B.esc(T.id.className) : ""} · ${d.toLocaleDateString("sv-SE")} kl. ${d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</p>
+    <p class="score">${sum} <span style="font-size:.45em;color:var(--muted)">av ${max} poäng</span></p>
+    <p class="status" id="sendStatus">Skickar till läraren …</p>
+    <table class="restable"><thead><tr><th>Uppgift</th><th>Poäng</th></tr></thead><tbody>
+    ${r.map((x, i) => `<tr><td>${i + 1}. ${B.Q[x.id].title}</td><td>${x.score} / ${x.max}</td></tr>`).join("")}</tbody></table>
+    <div class="tools"><button class="btn" type="button" onclick="print()">Spara kvitto som PDF</button></div></div>`;
+  report(r);
+}
+if (window.Framsteg) {
+  Framsteg.widget($("fsSlot"));
+  Framsteg.onConnect(() => { if (location.hash === "#bedomning") renderTest(); });
+  Framsteg.onStatus((s) => { const el = $("sendStatus"); if (!el) return; el.textContent = s === "ok" ? "✓ Läraren har fått ditt resultat." : s === "pending" ? "Skickar till läraren …" : s === "no-class" ? "Klasskoden gäller inte längre. Prata med din lärare." : "Kunde inte skicka just nu. Låt sidan vara öppen eller öppna den igen senare, så skickas resultatet automatiskt."; });
+}
+showTab();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bredden först – lärarhandledning</title>
+<meta name="description" content="Lärarhandledning och facit till kunskapsbedömningen om bredden först (BFS).">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315171c'/><circle cx='16' cy='8' r='3.4' fill='%23fff'/><circle cx='8' cy='17' r='3.4' fill='%237ea2ff'/><circle cx='24' cy='17' r='3.4' fill='%237ea2ff'/><circle cx='16' cy='26' r='3.4' fill='%23f0ad2e'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="bfs.css">
+<style>
+.ptab{width:100%;border-collapse:collapse;font-size:.95rem;background:var(--paper)}
+.ptab th,.ptab td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.ptab th{background:var(--soft)}
+.ptab td.c{text-align:center;white-space:nowrap}
+.scroll{overflow-x:auto}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:.92rem}
+.form input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.form input.code{text-transform:uppercase;letter-spacing:.12em;font-family:"JetBrains Mono",monospace;width:9em}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <a class="back" href="index.html">← Till elevsidan</a>
+  <h1>Bredden först – lärarhandledning</h1>
+  <p class="lead">Upplägg, poäng per nivå, hur inlämningen fungerar och facit för varje elev.</p>
+</header>
+<main class="wrap">
+  <section class="sec">
+    <h2>Upplägg</h2>
+    <p>Sidan har tre delar. <b>Teori</b> går igenom grafer, kön, algoritmen, hur vägen hittas och vad BFS kan och inte kan, med en exempelkörning att stega igenom och en kontrollfråga per avsnitt. <b>Öva</b> har tio uppgiftstyper med nya grafer varje gång, rättning och lösning. <b>Kunskapsbedömningen</b> har 15 uppgifter som rättas automatiskt när eleven lämnar in.</p>
+    <p>Eleverna kan inget om andra sökalgoritmer än, så allt handlar om BFS. Grannarna tas alltid i bokstavsordning och målet testas när en nod tas ut ur kön – det står i varje uppgift. Räkna med en lektion för teori och övning och 40 minuter för bedömningen.</p>
+  </section>
+
+  <section class="sec">
+    <h2>Inlämning</h2>
+    <ol>
+      <li>Skapa en klass i lärarpanelen (<a href="https://exitticket.teed.se/teacher/progress">exitticket.teed.se</a>) och ge eleverna klasskoden.</li>
+      <li>Eleven kopplar sig med klasskod och smeknamn, startar bedömningen och lämnar in.</li>
+      <li>Resultatet syns i panelen under materialet <i>Bredden först – kunskapsbedömning</i>, uppdelat på E-, C- och A-nivå, med poäng per uppgift. Punkten <i>Inlämnad</i> visar vem som är klar. Eleverna ser inte nivåerna.</li>
+    </ol>
+    <p>Svaren låses i elevens webbläsare när hen lämnar in. Varje elev får egna grafer, skapade utifrån klasskoden och smeknamnet, så det går inte att skriva av grannen. Allt körs i webbläsaren, så bedömningen bör göras under uppsikt. Kommer eleven inte åt servern sparas resultatet och skickas automatiskt nästa gång sidan öppnas.</p>
+    <p>Ska en elev göra om bedömningen: ta bort eleven i panelen och låt hen använda ett nytt smeknamn – då blir det nya grafer.</p>
+  </section>
+
+  <section class="sec">
+    <h2>Uppgifter och poäng</h2>
+    <div class="scroll" id="ptab"></div>
+    <p>Förslag på gränser (justera efter klassen): <b>E</b> – minst 7 av E-poängen. <b>C</b> – E-kravet och minst 8 av C-poängen. <b>A</b> – C-kravet och minst 8 av A-poängen.</p>
+  </section>
+
+  <section class="sec">
+    <h2>Facit för en elev</h2>
+    <p>Skriv klasskoden och elevens smeknamn exakt som eleven använde dem (stora och små bokstäver spelar ingen roll). Då visas elevens egna uppgifter med rätt svar.</p>
+    <form class="form" id="f">
+      <label>Klasskod<input class="code" id="fc" maxlength="12" autocomplete="off" required></label>
+      <label>Smeknamn<input id="fn" maxlength="24" autocomplete="off" required></label>
+      <button class="btn primary" type="submit">Visa facit</button>
+    </form>
+    <div id="key" style="margin-top:18px"></div>
+  </section>
+</main>
+<script src="bfs.js"></script>
+<script>
+{
+const B = window.BFSB, $ = (id) => document.getElementById(id);
+const lv = { E: 0, C: 0, A: 0 }; B.ORDER.forEach((id) => (lv[B.Q[id].level] += B.Q[id].pts));
+$("ptab").innerHTML = `<table class="ptab"><thead><tr><th>Nr</th><th>Uppgift</th><th>Nivå</th><th>Poäng</th></tr></thead><tbody>
+  ${B.ORDER.map((id, i) => `<tr><td class="c">${i + 1}</td><td>${B.Q[id].title}</td><td class="c">${B.Q[id].level}</td><td class="c">${B.Q[id].pts}</td></tr>`).join("")}
+  <tr><th colspan="2">Summa</th><th class="c">E ${lv.E} · C ${lv.C} · A ${lv.A}</th><th class="c">${lv.E + lv.C + lv.A}</th></tr></tbody></table>`;
+$("f").onsubmit = (e) => {
+  e.preventDefault();
+  const code = $("fc").value, nick = $("fn").value, box = $("key");
+  if (!B.normCode(code) || !B.normNick(nick)) return;
+  box.innerHTML = `<p class="status">Facit för <b>${B.esc(nick.trim())}</b> i klass <b>${B.esc(B.normCode(code))}</b>.</p>`;
+  B.makeTest(code, nick).forEach(({ id, data }, i) => {
+    const q = B.Q[id], card = document.createElement("article"); card.className = "task";
+    card.innerHTML = `<header><span class="no">Uppgift ${i + 1}</span><h3>${q.title}</h3><span class="lvl">${q.level}</span><span class="pts">${q.pts} poäng</span></header><div class="body"></div>`;
+    box.appendChild(card);
+    q.view(card.querySelector(".body"), data, q.solution(data), { locked: true });
+  });
+};
+}
+</script>
+</body>
+</html>

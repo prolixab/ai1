@@ -57,8 +57,26 @@ h2{font-size:1.35rem;margin:0 0 .5em}
 .rules ol,.rules ul{margin:0;padding-left:5mm}
 .rules li{margin-bottom:1mm}
 .rules .round{border-left:2mm solid #111}
-.rules .tag{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:.3mm solid #111;border-radius:1mm;padding:0 1.5mm;margin-left:1.5mm;vertical-align:1px}
-.lead{font-size:10pt}
+.sheet .tag{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:.3mm solid #111;border-radius:1mm;padding:0 1.5mm;margin-left:1.5mm;vertical-align:1px}
+.lead{font-size:11pt}
+.rules.big{font-size:10.5pt;line-height:1.4;gap:4mm 5mm}
+.rules.big .box{padding:3mm 4mm}
+.rounds{display:grid;gap:5mm;font-size:11pt;line-height:1.45}
+.rounds .box{border:.4mm solid #111;border-left:2.5mm solid #111;border-radius:2mm;padding:4mm 5mm}
+.rounds h3{font-size:13pt;margin-bottom:2mm}
+.rounds ul{margin:0;padding-left:5mm}.rounds li{margin-bottom:1mm}.rounds p{margin:0 0 2mm}
+.ex{width:100%;border-collapse:collapse;font-size:9pt;margin-top:1mm}
+.ex th,.ex td{border:.25mm solid #999;padding:1mm 1.8mm;text-align:left;vertical-align:top}
+.ex th{background:#eee}
+.guide{font-size:10.5pt;line-height:1.42}
+.guide h3{margin-top:3.5mm}.guide ul{margin:0 0 1mm;padding-left:5mm}.guide li{margin-bottom:.8mm}
+.fac.big{font-size:10pt}.fac.big th,.fac.big td{padding:1.3mm 2mm}
+.fac.tr{font-size:8pt;margin-bottom:4mm}.fac.tr td{text-align:left}.fac.tr td:first-child{text-align:center}
+.fac.tr small{color:#555}
+.fac.plan-t{font-size:10pt}.fac.plan-t td{text-align:left}
+.ptable.small td{height:9mm}
+.walk{columns:2;font-size:10pt;margin:0;padding-left:7mm}
+.sheet .seq{font-size:9.5pt;margin-bottom:2.5mm}
 
 /* Planritningen */
 .plan{position:relative;margin:0 auto}
@@ -119,13 +137,13 @@ h2{font-size:1.35rem;margin:0 0 .5em}
 .arrow{font-size:16pt;line-height:1}
 
 /* Protokoll */
-.ptable{width:100%;border-collapse:collapse;font-size:9pt;margin:2mm 0 4mm}
+.ptable{width:100%;border-collapse:collapse;font-size:10pt;margin:2mm 0 4mm}
 .ptable th,.ptable td{border:.3mm solid #111;padding:1.5mm 2mm;text-align:left;vertical-align:top}
 .ptable th{background:#eee}
-.ptable td.big{height:17mm}
-.qs{margin:0;padding-left:5mm}
+.ptable td.big{height:30mm}
+.qs{margin:0;padding-left:5mm;font-size:11pt}
 .qs li{margin-bottom:1mm}
-.qs .ans{display:block;height:13mm;border-bottom:.3mm solid #bbb;margin-bottom:1mm}
+.qs .ans{display:block;height:31mm;border-bottom:.3mm solid #bbb;margin-bottom:1mm}
 
 /* Facit */
 .fac{width:100%;border-collapse:collapse;font-size:8pt;margin:1mm 0 3mm}
@@ -175,7 +193,7 @@ h2{font-size:1.35rem;margin:0 0 .5em}
     <ul class="printlist" id="printlist"></ul>
     <div class="row noprint">
       <button class="btn" id="printbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Skriv ut valda ark</button>
-      <a class="btn ghost" href="#h-facit">Gå till lärarhandledningen</a>
+      <a class="btn ghost" href="#h-larare">Gå till lärarhandledningen</a>
     </div>
   </section>
   <p class="note">Tips: Lägg planritningen i en plastficka och skriv med whiteboardpenna, så räcker ett ark per grupp. Rumskorten kan återanvändas mellan klasser – kopiera dem gärna på tjockare papper.</p>
@@ -212,7 +230,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 function paper(kind, goal){
   const pile = new Set(IDS.filter(i => i!=="hall"));
   let front = [{id:"hall", g:0, from:null, n:0}], cnt = 0, maxFront = 1;
-  const opened = [], from = {};
+  const opened = [], from = {}, trace = [];
   while (front.length){
     let cur;
     if (kind==="bfs") cur = front.shift();
@@ -224,26 +242,33 @@ function paper(kind, goal){
       cur = front.splice(bi,1)[0];
     }
     opened.push(cur.id); from[cur.id] = cur.from;
-    if (cur.id===goal) break;
+    const snap = added => { let shown = front.slice();
+      if (kind==="dfs") shown.reverse();
+      if (kind==="astar") shown.sort((p,q) => Math.round((p.g+H[p.id])*10)-Math.round((q.g+H[q.id])*10) || H[p.id]-H[q.id] || p.n-q.n);
+      const gs = {}; front.forEach(c => gs[c.id] = c.g);
+      trace.push({nr: opened.length, id: cur.id, added, front: shown.map(c => c.id), g: gs}); };
+    if (cur.id===goal){ snap([]); break; }
+    const addedFrom = cnt;
     for (const to of exits(cur.id)){
       if (pile.has(to)){ pile.delete(to); front.push({id:to, g:cur.g+1, from:cur.id, n:++cnt}); }
       else if (kind==="astar"){ const f = front.find(c => c.id===to); if (f && f.g>cur.g+1){ f.g=cur.g+1; f.from=cur.id; } }
     }
     maxFront = Math.max(maxFront, front.length);
+    snap(front.filter(c => c.from===cur.id && c.n>addedFrom).map(c => c.id));
   }
   const path = []; if (opened.includes(goal)) { let c = goal; while (c){ path.unshift(c); c = from[c]; } }
-  return {opened, path, maxFront};
+  return {opened, path, maxFront, trace};
 }
 // Mätarvandringen: gå alltid till ett obesökt grannrum med lägst mätare, annars tillbaka samma väg.
 function meterWalk(goal){
-  let cur = "hall", steps = 0; const seen = new Set([cur]), trail = [cur], route = [cur];
+  let cur = "hall", steps = 0; const seen = new Set([cur]), trail = [cur], route = [cur], back = [];
   while (cur!==goal && steps<100){
     const opts = exits(cur).filter(t => !seen.has(t));
-    if (opts.length){ let best = opts[0]; opts.forEach(t => { if (H[t]<H[best]) best = t; }); cur = best; seen.add(cur); trail.push(cur); }
-    else { trail.pop(); cur = trail[trail.length-1]; }
+    if (opts.length){ let best = opts[0]; opts.forEach(t => { if (H[t]<H[best]) best = t; }); cur = best; seen.add(cur); trail.push(cur); back.push(false); }
+    else { trail.pop(); cur = trail[trail.length-1]; back.push(true); }
     route.push(cur); steps++;
   }
-  return {steps, route};
+  return {steps, route, back};
 }
 
 /* ============ Ark ============ */
@@ -253,11 +278,13 @@ const foot = txt => `<div class="foot"><span>Spökjakten · AI 1 · ${txt}</span
 const ghostSVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28 V14 a9 9 0 0 1 18 0 V28 l-3 -3 -3 3 -3 -3 -3 3 -3 -3 Z" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="12.5" cy="14" r="2" fill="#111"/><circle cx="19.5" cy="14" r="2" fill="#111"/><ellipse cx="16" cy="20" rx="2" ry="2.6" fill="#111"/></svg>`;
 const doorSVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 29 V8 a7 7 0 0 1 14 0 V29" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="19" cy="18" r="1.4" fill="#111"/><path d="M5 29 H27" stroke="#111" stroke-width="1.8"/></svg>`;
 
-// 1. Regelblad
-sheet("regler", "Regelblad", "1 per grupp", `
-<h2>Spökjakten – regler</h2>
-<p class="lead">Ett spöke gömmer sig någonstans i Gråskogs herrgård. Ni ska hitta det – men ni får inte välja fritt vart ni går. Ni måste följa husets regler, precis som en dator följer en algoritm. Tre spelare per grupp.</p>
-<div class="rules">
+// 1. Regler (två sidor)
+const TR = paper("bfs", null).trace;
+const exRows = TR.slice(0,3).map(t => `<tr><td>${t.nr}</td><td>${esc(R[t.id].n)}</td><td>${t.added.length ? t.added.map(a => esc(R[a].n)).join(", ") : "–"}${t.added.length ? `<br><small>Kom från: ${esc(R[t.id].n)}</small>` : ""}</td><td>${t.front.map(a => esc(R[a].n)).join(" · ")}</td></tr>`).join("");
+sheet("regler", "Regler 1: Så spelar ni", "1 per grupp", `
+<h2>Spökjakten – så spelar ni</h2>
+<p class="lead">Ett spöke gömmer sig någonstans i Gråskogs herrgård. Ni ska hitta det – men ni får inte välja fritt vart ni går. Ni måste följa husets regler, precis som en dator följer en algoritm. Ni är tre spelare.</p>
+<div class="rules big">
   <div class="box">
     <h3>Förberedelser</h3>
     <ol>
@@ -265,6 +292,7 @@ sheet("regler", "Regelblad", "1 per grupp", `
       <li>Lägg planritningen på bordet och lägg varje rumskort på sitt rum.</li>
       <li>Blunda! Grannlaget gömmer spökbrickan under ett av rumskorten (inte i Entréhallen).</li>
       <li>Ta fram en ny uppsättning lappar. Högen med lappar betyder: <i>rum vi inte har upptäckt än</i>.</li>
+      <li>Lägg Entréhallens grå lapp i fronten.</li>
     </ol>
   </div>
   <div class="box">
@@ -278,41 +306,59 @@ sheet("regler", "Regelblad", "1 per grupp", `
   <div class="box wide">
     <h3>Ett drag</h3>
     <ol>
-      <li><b>Ta ut</b> nästa lapp ur fronten. Omgångens regel säger vilken. I början ligger bara Entréhallens lapp i fronten.</li>
-      <li><b>Öppna rummet:</b> utforskaren lyfter bort rumskortet och lägger det åt sidan. Skrivaren skriver nästa nummer (1, 2, 3 …) i rutan <i>Nr</i>. Lägg lappen i rummets ruta på planen. Ligger spöket där? Då är ni klara!</li>
-      <li><b>Leta dörrar:</b> gå igenom rummets dörrar i ordningen <b>N, Ö, S, V</b>. För varje dörr till ett rum vars lapp fortfarande ligger i högen: skriv det här rummets namn under <i>Kom från</i> på lappen och lägg den i fronten.</li>
-      <li>Ett rum utan kort är redan undersökt. Ett rum vars lapp ligger i fronten är redan upptäckt. Inget rum får mer än en lapp.</li>
+      <li><b>Ta ut</b> nästa lapp ur fronten. Omgångens regel (se nästa sida) säger vilken.</li>
+      <li><b>Öppna rummet.</b> Utforskaren lyfter bort rumskortet och lägger det åt sidan. Skrivaren skriver nästa nummer (1, 2, 3 …) i rutan <i>Nr</i>. Lägg lappen i rummets ruta på planen. Ligger spöket där? Då är ni klara!</li>
+      <li><b>Leta dörrar.</b> Gå igenom rummets dörrar i ordningen <b>N, Ö, S, V</b>. För varje dörr till ett rum vars lapp fortfarande ligger i högen: skriv det här rummets namn under <i>Kom från</i> och lägg lappen i fronten.</li>
     </ol>
+    <p style="margin:2mm 0 0">Ett rum utan kort är redan undersökt. Ett rum vars lapp ligger i fronten är redan upptäckt. <b>Inget rum får mer än en lapp.</b></p>
   </div>
-  <div class="box round">
-    <h3>Omgång 1 · Huldas kö <span class="tag">Bredden först</span></h3>
-    <p>Kökspigan Hulda är rättvis: den som har väntat längst kommer först.</p>
-    <ul><li>Nya lappar ställs sist i kön vid <b>IN</b>.</li><li>Ta alltid lappen vid <b>UT</b>.</li></ul>
-  </div>
-  <div class="box round">
-    <h3>Omgång 2 · Edvins hög <span class="tag">Djupet först</span></h3>
-    <p>Spökpojken Edvin är otålig: det senaste är alltid mest spännande.</p>
-    <ul><li>Lägg nya lappar <b>överst</b> i högen.</li><li>Ta alltid den <b>översta</b> lappen.</li><li>Spöket ligger kvar på samma ställe! Ni vet var det är – men följ regeln ändå.</li></ul>
-  </div>
-  <div class="box round">
-    <h3>Omgång 3 · Grevinnans mätare <span class="tag">A*</span></h3>
-    <p>Nu vet ni var målet är: grevinnan väntar i <b>Vinterträdgården</b>. Ingen spökbricka behövs. Mätaren (h) i varje rum visar avståndet dit fågelvägen.</p>
-    <ul><li>Skriv <b>g</b> på nya lappar: antal steg från Entréhallen = g för rummet ni står i + 1. Räkna ut <b>g + h</b>.</li>
-      <li>Ta alltid lappen med <b>lägst g + h</b>. Vid lika: lägst h. Fortfarande lika: den som lades ut först.</li>
-      <li>Hittar ni en kortare väg till en lapp som redan ligger i fronten? Stryk och skriv nytt g och ny <i>Kom från</i>.</li></ul>
-  </div>
-  <div class="box round">
-    <h3>Extra · Mätarvandringen <span class="tag">Girig</span></h3>
-    <p>Inga lappar. Ställ pjäsen i Entréhallen och gå mot Vinterträdgården.</p>
-    <ul><li>Gå alltid in genom den dörr där mätaren visar <b>lägst</b>, till ett rum ni inte varit i. Vid lika: ordningen N, Ö, S, V.</li>
-      <li>Finns inget sådant rum? Gå tillbaka samma väg ni kom.</li><li>Räkna varje steg.</li></ul>
+  <div class="box wide">
+    <h3>Exempel – de tre första dragen i omgång 1</h3>
+    <table class="ex"><tr><th>Nr</th><th>Lappen som tas ut och rummet som öppnas</th><th>Nya lappar i fronten</th><th>Fronten efteråt (UT … IN)</th></tr>${exRows}</table>
+    <p style="margin:1.5mm 0 0;font-size:9pt">Salongen har dörrar åt norr (Matsalen), öster (Serveringsgången), söder (Entréhallen) och väster (Trapphallen). Entréhallen är redan undersökt, så den får ingen ny lapp.</p>
   </div>
   <div class="box wide">
     <h3>När omgången är slut</h3>
-    <p style="margin:0">Leta upp lappen i rummet där spöket (eller grevinnan) fanns. Läs <i>Kom från</i>, gå till det rummets lapp och läs <i>Kom från</i> igen – ända tills ni är i Entréhallen. Det är vägen ni har hittat! Skriv den baklänges i protokollet och räkna stegen. Spara planen och lägg fram en ny plan för nästa omgång.</p>
+    <ol>
+      <li>Leta upp lappen i rummet där spöket (eller grevinnan) fanns.</li>
+      <li>Läs <i>Kom från</i>, gå till det rummets lapp och läs <i>Kom från</i> igen – ända tills ni är i Entréhallen.</li>
+      <li>Det är vägen ni har hittat! Skriv den i protokollet och räkna stegen.</li>
+      <li>Spara planen och lägg fram en ny plan och nya lappar för nästa omgång.</li>
+    </ol>
   </div>
 </div>
-${foot("Regelblad")}`);
+${foot("Regler 1 av 2")}`);
+
+sheet("omgangar", "Regler 2: Omgångarna", "1 per grupp", `
+<h2>Spökjakten – omgångarna</h2>
+<p class="lead">Varje omgång har en egen regel för <b>fronten</b>: var nya lappar läggs och vilken lapp som tas ut härnäst. Använd arket <i>Fronten</i>. Allt annat är som i <i>Ett drag</i>.</p>
+<div class="rounds">
+  <div class="box round">
+    <h3>Omgång 1 · Huldas kö <span class="tag">Bredden först</span></h3>
+    <p>Kökspigan Hulda är rättvis: <i>den som har väntat längst kommer först.</i></p>
+    <ul><li>Nya lappar ställs <b>sist</b> i kön, vid <b>IN</b>.</li><li>Ta alltid lappen vid <b>UT</b> – den som har legat längst.</li><li>Flytta upp alla lappar ett steg när den översta har tagits.</li></ul>
+  </div>
+  <div class="box round">
+    <h3>Omgång 2 · Edvins hög <span class="tag">Djupet först</span></h3>
+    <p>Spökpojken Edvin är otålig: <i>det senaste är alltid mest spännande.</i></p>
+    <ul><li>Lägg nya lappar <b>överst</b> i högen, i ordningen N, Ö, S, V.</li><li>Ta alltid den <b>översta</b> lappen – den som lades sist.</li><li>Spöket ligger kvar på samma ställe som i omgång 1. Ni vet var det är – men följ regeln ändå!</li></ul>
+  </div>
+  <div class="box round">
+    <h3>Omgång 3 · Grevinnans mätare <span class="tag">A*</span></h3>
+    <p>Nu vet ni var målet är: grevinnan väntar i <b>Vinterträdgården</b>. Ingen spökbricka behövs. Mätaren <b>h</b> i varje rum visar avståndet dit fågelvägen.</p>
+    <ul><li>Skriv <b>g</b> på varje ny lapp: antal steg från Entréhallen, alltså g för rummet ni står i + 1. Räkna ut <b>g + h</b>.</li>
+      <li>Sortera fronten så att lägst g + h ligger överst. Ta alltid den <b>översta</b>.</li>
+      <li>Vid lika: lägst h först. Fortfarande lika: den som lades ut först.</li>
+      <li>Hittar ni en kortare väg till ett rum vars lapp redan ligger i fronten? Stryk och skriv nytt g och ny <i>Kom från</i>.</li></ul>
+  </div>
+  <div class="box round">
+    <h3>Extra · Mätarvandringen <span class="tag">Girig</span></h3>
+    <p>Inga lappar och ingen front. Ställ pjäsen i Entréhallen och gå mot Vinterträdgården.</p>
+    <ul><li>Gå alltid in genom den dörr där mätaren visar <b>lägst</b>, till ett rum ni inte har varit i. Vid lika: ordningen N, Ö, S, V.</li>
+      <li>Finns inget sådant rum? Gå tillbaka samma väg som ni kom.</li><li>Räkna varje steg, även stegen tillbaka.</li></ul>
+  </div>
+</div>
+${foot("Regler 2 av 2")}`);
 
 // 2. Planritning
 (function(){
@@ -399,77 +445,113 @@ ${foot("Regelblad")}`);
   ${foot("Fronten")}`);
 })();
 
-// 6. Protokoll
+// 6. Protokoll (två sidor)
 sheet("protokoll", "Protokoll", "1 per grupp", `
 <h2>Protokoll</h2>
-<p>Grupp: ____________________ &nbsp; Spöket låg i (omgång 1–2): ____________________</p>
+<p class="lead">Grupp: ______________________________</p>
+<p class="lead">Spöket låg i (omgång 1 och 2): ______________________________</p>
 <table class="ptable">
-  <tr><th style="width:27%">Omgång</th><th style="width:15%">Antal öppnade rum</th><th>Vägen från Entréhallen (följ <i>Kom från</i> baklänges)</th><th style="width:12%">Steg i vägen</th></tr>
+  <tr><th style="width:25%">Omgång</th><th style="width:15%">Antal öppnade rum</th><th>Vägen från Entréhallen (följ <i>Kom från</i> baklänges, skriv sedan i rätt ordning)</th><th style="width:12%">Steg i vägen</th></tr>
   <tr><td><b>1 · Huldas kö</b><br>Bredden först</td><td class="big"></td><td></td><td></td></tr>
   <tr><td><b>2 · Edvins hög</b><br>Djupet först</td><td class="big"></td><td></td><td></td></tr>
   <tr><td><b>3 · Grevinnans mätare</b><br>A*, mål Vinterträdgården</td><td class="big"></td><td></td><td></td></tr>
-  <tr><td><b>Extra · Mätarvandringen</b><br>Girig, mål Vinterträdgården</td><td class="big" style="font-size:8pt;color:#555">Antal steg:</td><td></td><td></td></tr>
+  <tr><td><b>Extra · Mätarvandringen</b><br>Girig, mål Vinterträdgården</td><td class="big" style="font-size:9pt;color:#555">Antal steg totalt:</td><td></td><td></td></tr>
 </table>
-<h3>Diskutera och svara</h3>
-<ol class="qs">
-  <li>Lägg planerna från omgång 1 och 2 bredvid varandra. Hur sprider sig numren i huset i varje omgång?<span class="ans"></span></li>
-  <li>Vilken omgång öppnade flest rum? Hittade båda omgångarna den kortaste vägen?<span class="ans"></span></li>
-  <li>I omgång 2 visste ni redan var spöket låg. Fick ni gå dit direkt? Vad säger det om hur en algoritm "vet" saker?<span class="ans"></span></li>
-  <li>Ingen ritade vägen – ändå kunde ni läsa den baklänges. Hur gick det till?<span class="ans"></span></li>
-  <li>Varför öppnade omgång 3 färre rum? Vad hade hänt om mätaren visat fel?<span class="ans"></span></li>
-  <li>Mätarvandringen gick mot samma mål. Varför tog den så många steg?<span class="ans"></span></li>
-</ol>
-${foot("Protokoll")}`);
+<h3>Jämför med de andra grupperna</h3>
+<p>Skriv upp de andra gruppernas resultat från tavlan.</p>
+<table class="ptable small">
+  <tr><th>Grupp</th><th>Spöket låg i</th><th>Kö: öppnade</th><th>Kö: steg</th><th>Hög: öppnade</th><th>Hög: steg</th></tr>
+  ${"<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>".repeat(6)}
+</table>
+${foot("Protokoll 1 av 2")}`);
 
-// 7. Facit och lärarhandledning
+sheet("fragor", "Protokoll: frågor", "1 per grupp", `
+<h2>Diskutera och svara</h2>
+<p class="lead">Lägg planerna från alla omgångar bredvid varandra innan ni svarar.</p>
+<ol class="qs">
+  <li>Hur sprider sig numren i huset i omgång 1? Och i omgång 2? Beskriv skillnaden.<span class="ans"></span></li>
+  <li>Vilken omgång öppnade flest rum? Hittade båda omgångarna den kortaste vägen? Jämför med de andra grupperna – vinner samma regel alltid?<span class="ans"></span></li>
+  <li>I omgång 2 visste ni redan var spöket låg. Fick ni gå dit direkt? Vad säger det om vad en algoritm "vet"?<span class="ans"></span></li>
+  <li>Ingen ritade vägen – ändå kunde ni läsa den baklänges. Hur gick det till?<span class="ans"></span></li>
+  <li>Varför öppnade omgång 3 färre rum än omgång 1? Vad hade hänt om mätaren visat fel?<span class="ans"></span></li>
+  <li>Mätarvandringen gick mot samma mål som omgång 3. Varför tog den så många steg?<span class="ans"></span></li>
+</ol>
+${foot("Protokoll 2 av 2")}`);
+
+// 7. Lärarhandledning och facit (fyra sidor)
 (function(){
+  const nm = id => esc(R[id].n);
   const bfs = paper("bfs", null), dfs = paper("dfs", null);
-  const nm = id => R[id].n;
-  const seq = r => r.opened.map((id,i) => `${i+1} ${esc(nm(id))}`).join(" · ");
+  const a = paper("astar", GOAL3), b3 = paper("bfs", GOAL3), w = meterWalk(GOAL3);
+  const seq = r => r.opened.map((id,i) => `${i+1}&nbsp;${nm(id)}`).join(" · ");
+  const pth = p => p.map(nm).join(" → ");
+  window.SPOK = {bfs, dfs, a, b3, w, paper, meterWalk, H};
   let rows = "";
   for (const id of IDS.filter(i => i!=="hall")){
     const b = paper("bfs", id), d = paper("dfs", id);
-    rows += `<tr><td>${esc(nm(id))}</td><td>${b.opened.length}</td><td>${b.path.length-1}</td><td>${d.opened.length}</td><td>${d.path.length-1}</td></tr>`;
+    const win = b.opened.length < d.opened.length ? "Kön" : b.opened.length > d.opened.length ? "Högen" : "Lika";
+    rows += `<tr><td>${nm(id)}</td><td>${b.opened.length}</td><td>${b.path.length-1}</td><td>${d.opened.length}</td><td>${d.path.length-1}</td><td>${win}</td></tr>`;
   }
-  const a = paper("astar", GOAL3), b3 = paper("bfs", GOAL3), w = meterWalk(GOAL3);
-  const pth = p => p.map(id => esc(nm(id))).join(" → ");
-  window.SPOK = {bfs, dfs, a, b3, w, paper, meterWalk, H};
-  sheet("facit", "Lärarhandledning och facit", "1 till läraren", `
-  <h2>Lärarhandledning och facit</h2>
-  <div class="two">
-    <div>
-      <h3>Syfte</h3>
-      <p>Eleverna gör själva det en sökalgoritm gör: håller reda på en <b>front</b> (upptäckta men oöppnade rum), markerar <b>besökta</b> rum och sparar en <b>förälder</b> (<i>Kom från</i>) för varje rum. De upplever skillnaden mellan kö och stack med händerna och ser att en heuristik sparar arbete.</p>
-      <h3>Material per grupp om tre</h3>
-      <ul class="tight"><li>Regelblad, fronten, protokoll och rumskort: 1 vardera</li><li>Planritning: 4 (en per omgång) eller 1 i plastficka</li><li>Lappar: 2 ark, plus sax</li></ul>
-      <h3>Genomförande (ca 45 min)</h3>
-      <ul class="tight"><li><b>5 min</b> Klipp, läs regeln för ett drag tillsammans. Visa ett drag på tavlan.</li>
-        <li><b>10 min</b> Omgång 1. Grupperna gömmer spöket åt varandra.</li>
-        <li><b>8 min</b> Omgång 2 med spöket kvar på samma plats.</li>
-        <li><b>8 min</b> Omgång 3 och mätarvandringen.</li>
-        <li><b>15 min</b> Samla resultat på tavlan och diskutera.</li></ul>
-      <h3>Vad eleverna bör upptäcka</h3>
-      <ul class="tight"><li>Kön sprider sig i ringar från Entréhallen. Vägen blir alltid kortast.</li>
-        <li>Högen rusar iväg åt väster och upp, och kommer tillbaka först vid återvändsgränder. Vägen kan bli mycket lång – även när den hittar fort.</li>
-        <li>Olika grupper har spöket på olika ställen, så ibland vinner högen på antal öppnade rum. Tabellen visar varför.</li>
-        <li>Mätaren styr A* mot målet: ${a.opened.length} öppnade rum mot ${b3.opened.length} för kön, med samma väglängd ${a.path.length-1}.</li>
-        <li>Mätarvandringen går ${w.steps} steg – in i Skafferiet där mätaren visar ${f1(H.skaff)} men dörren är igenmurad, och sedan tillbaka. A*:s väg är ${a.path.length-1} steg.</li></ul>
-      <h3>Diskussion</h3>
-      <ul class="tight"><li>Vad motsvarar lapparna, högen med lappar och de borttagna korten i en dator?</li>
-        <li>Varför måste ett rum bara få en lapp? Vad händer annars?</li>
-        <li>Vad behöver man veta för att kunna använda en mätare? (Var målet är.)</li></ul>
-    </div>
-    <div>
-      <h3>Facit – spökets plats (omgång 1–2)</h3>
-      <table class="fac"><tr><th>Spöket i</th><th>Kö: öppnade</th><th>Kö: väg</th><th>Hög: öppnade</th><th>Hög: väg</th></tr>${rows}</table>
-      <p class="seq"><b>Kön öppnar rummen i ordningen:</b> ${seq(bfs)}.</p>
-      <p class="seq"><b>Högen öppnar rummen i ordningen:</b> ${seq(dfs)}.</p>
-      <p class="seq"><b>Omgång 3 (A*):</b> ${seq(a)}. Väg: ${pth(a.path)} (${a.path.length-1} steg).</p>
-      <p class="seq"><b>Mätarvandringen:</b> ${pth(w.route)} (${w.steps} steg).</p>
-      <p class="seq" style="color:#555">Högen i pappersspelet ger varje rum högst en lapp. Det är en förenklad djupet först – ordningen kan skilja sig lite från den i Gråskogs herrgård och Sökning, där samma rum kan ligga flera gånger i stacken.</p>
-    </div>
+  const trace = (r, fmt) => `<table class="fac tr"><tr><th>Nr</th><th>Öppnas</th><th>Nya lappar</th><th>Fronten efteråt</th></tr>${r.trace.map(t =>
+    `<tr><td>${t.nr}</td><td>${nm(t.id)}${t.id===r.opened[r.opened.length-1] && r.path.length ? " <b>– mål!</b>" : ""}</td><td>${t.added.map(x => fmt ? fmt(x,t) : nm(x)).join(", ") || "–"}</td><td>${t.front.map(x => fmt ? fmt(x,t,true) : nm(x)).join(" · ") || "–"}</td></tr>`).join("")}</table>`;
+
+  sheet("larare", "Lärarhandledning", "1 till läraren", `
+  <h2>Lärarhandledning</h2>
+  <div class="guide">
+    <h3>Syfte</h3>
+    <p>Eleverna gör själva det en sökalgoritm gör: de håller reda på en <b>front</b> (upptäckta men oöppnade rum), markerar <b>besökta</b> rum (borttagna kort) och sparar en <b>förälder</b> för varje rum (<i>Kom från</i>). De upplever skillnaden mellan kö och stack med händerna, och ser att en heuristik sparar arbete – men bara om man vet var målet är.</p>
+    <h3>Material per grupp om tre</h3>
+    <ul><li>Regler (2 sidor), Fronten, Protokoll (2 sidor) och Rumskort: 1 vardera.</li><li>Planritning: 4 (en per omgång), eller 1 i plastficka med whiteboardpenna.</li><li>Lappar: 2 ark (fyra uppsättningar). Sax.</li></ul>
+    <h3>Genomförande (ca 45–60 min)</h3>
+    <table class="fac plan-t"><tr><th>Tid</th><th>Moment</th></tr>
+      <tr><td>5 min</td><td>Klipp ut. Läs <i>Ett drag</i> och exemplet tillsammans. Gör gärna de tre första dragen på tavlan.</td></tr>
+      <tr><td>10 min</td><td>Omgång 1. Grupperna gömmer spöket åt varandra, så att spöket ligger på olika ställen i olika grupper.</td></tr>
+      <tr><td>8 min</td><td>Omgång 2 med spöket kvar på samma plats.</td></tr>
+      <tr><td>10 min</td><td>Omgång 3 och mätarvandringen.</td></tr>
+      <tr><td>15 min</td><td>Grupperna skriver sina resultat på tavlan. Diskussion utifrån frågorna i protokollet.</td></tr></table>
+    <h3>Vad eleverna bör upptäcka</h3>
+    <ul><li>Kön sprider sig i ringar från Entréhallen. Vägen blir alltid kortast.</li>
+      <li>Högen rusar iväg åt väster och upp, och vänder först vid återvändsgränder. Vägen kan bli mycket lång – även när den hittar fort.</li>
+      <li>Spöket ligger på olika ställen i olika grupper, så ibland vinner högen på antal öppnade rum. Facit visar var.</li>
+      <li>Mätaren styr A* mot målet: ${a.opened.length} öppnade rum mot ${b3.opened.length} för kön, med samma väglängd (${a.path.length-1} steg).</li>
+      <li>Mätarvandringen går ${w.steps} steg – in i Skafferiet där mätaren visar ${f1(H.skaff)} men dörren är igenmurad, och sedan tillbaka. A* hittar en väg på ${a.path.length-1} steg.</li></ul>
+    <h3>Diskussion</h3>
+    <ul><li>Vad motsvarar lapparna, högen med lappar och de borttagna korten i en dator? (Front, ej upptäckta noder, besökta noder.)</li>
+      <li>Varför får ett rum bara en lapp? Vad händer om man struntar i det? (Samma rum undersöks flera gånger – i värsta fall i evighet.)</li>
+      <li>Vad behöver man veta för att kunna använda en mätare? (Var målet är – därför fungerar A* inte i omgång 1–2.)</li>
+      <li>Varför räcker det inte att bara följa mätaren? (Girig sökning kan fastna i återvändsgränder som ser lovande ut.)</li></ul>
+    <h3>Vidare</h3>
+    <p>Fortsätt med <b>Gråskogs herrgård</b> (samma hus, samma regler, på datorn) och <b>Sökning</b>, där algoritmerna körs på en karta.</p>
   </div>
   ${foot("Lärarhandledning")}`, false, false);
+
+  sheet("facit1", "Facit 1: Var låg spöket?", "1 till läraren", `
+  <h2>Facit 1 – var låg spöket?</h2>
+  <p class="lead">Antal öppnade rum räknas med Entréhallen. Väg = antal steg från Entréhallen.</p>
+  <table class="fac big"><tr><th>Spöket i</th><th>Kö: öppnade</th><th>Kö: väg</th><th>Hög: öppnade</th><th>Hög: väg</th><th>Färst öppnade</th></tr>${rows}</table>
+  <h3>Ordningen rummen öppnas i</h3>
+  <p class="seq"><b>Kön (omgång 1):</b> ${seq(bfs)}.</p>
+  <p class="seq"><b>Högen (omgång 2):</b> ${seq(dfs)}.</p>
+  <p class="seq"><b>A* (omgång 3):</b> ${seq(a)}.<br>Väg: ${pth(a.path)} (${a.path.length-1} steg).</p>
+  <p class="seq"><b>Mätarvandringen:</b> ${pth(w.route)} (${w.steps} steg).</p>
+  <p class="seq" style="color:#555">Högen i pappersspelet ger varje rum högst en lapp. Det är en förenklad djupet först – ordningen kan skilja sig lite från den i Gråskogs herrgård och Sökning, där samma rum kan ligga flera gånger i stacken.</p>
+  ${foot("Facit 1 av 3")}`, false, false);
+
+  sheet("facit2", "Facit 2: Kön och högen drag för drag", "1 till läraren", `
+  <h2>Facit 2 – drag för drag</h2>
+  <p class="lead">Så ser fronten ut efter varje drag. Grupperna slutar när de öppnar rummet där spöket ligger.</p>
+  <h3>Omgång 1 · Huldas kö – fronten skrivs från UT till IN</h3>${trace(bfs)}
+  <h3>Omgång 2 · Edvins hög – fronten skrivs från toppen och nedåt</h3>${trace(dfs)}
+  ${foot("Facit 2 av 3")}`, false, false);
+
+  const ag = (x,t,inFront) => `${nm(x)} <small>${t.g[x]}+${f1(H[x])}=${f1(t.g[x]+H[x])}</small>`;
+  sheet("facit3", "Facit 3: A* drag för drag", "1 till läraren", `
+  <h2>Facit 3 – grevinnans mätare</h2>
+  <p class="lead">Omgång 3 drag för drag. Talen är g + h = summa. Fronten är sorterad med lägst summa först.</p>
+  ${trace(a, ag)}
+  <h3>Mätarvandringen steg för steg</h3>
+  <ol class="walk">${w.route.slice(1).map((id,i) => `<li>${nm(id)}${w.back[i] ? " <small>(tillbaka)</small>" : ""}</li>`).join("")}</ol>
+  ${foot("Facit 3 av 3")}`, false, false);
 })();
 
 /* ============ Rendera ============ */

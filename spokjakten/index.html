@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spökjakten – AI 1</title>
+<meta name="description" content="Spökjakten: ett pappersspel om sökalgoritmer. Klipp ut rumskort och lappar, och var själv bredden först, djupet först och A* i Gråskogs herrgård.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b1a17'/><path d='M8 26 V14 a8 8 0 0 1 16 0 V26 l-3 -3 -2.5 3 -2.5 -3 -2.5 3 -2.5 -3 Z' fill='%23f3efe4'/><circle cx='13' cy='14' r='1.8' fill='%231b1a17'/><circle cx='19' cy='14' r='1.8' fill='%231b1a17'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--paper:#f4f2ec;--surface:#fff;--soft:#ebe8df;--ink:#1d1b16;--muted:#625d52;--line:#dcd7ca;--accent:#7a3b1d;--hero:#1b1a17}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#12110f;--surface:#1c1b18;--soft:#26241f;--ink:#ece8de;--muted:#a8a293;--line:#34312a;--accent:#e2a77f;--hero:#0b0a09}}
+:root[data-theme="dark"]{--paper:#12110f;--surface:#1c1b18;--soft:#26241f;--ink:#ece8de;--muted:#a8a293;--line:#34312a;--accent:#e2a77f;--hero:#0b0a09}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.hero{background:var(--hero);color:#efe9dc;padding:28px 0 24px}
+.hero a{color:#f0c9a8}
+.kicker{font-weight:700;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#e2a77f;margin:0}
+.hero h1{font:400 clamp(2.2rem,7vw,3.4rem)/1.05 "IM Fell English SC",Georgia,serif;margin:.2rem 0 .5rem}
+.hero p{max-width:680px}
+h2{font-size:1.35rem;margin:0 0 .5em}
+.intro{padding:24px 0 8px}
+.intro section{margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 1rem Inter,sans-serif;background:var(--accent);color:var(--surface);border:0;border-radius:10px;padding:10px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.printlist{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.printlist label{display:flex;gap:10px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.printlist input{accent-color:var(--accent);transform:translateY(2px)}
+.printlist .q{margin-left:auto;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.printlist b{font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{background:var(--soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.sheets{padding:8px 0 40px}
+.sheethead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 8px;flex-wrap:wrap}
+.sheethead h3{margin:0;font-size:1.05rem}
+.sheethead span{color:var(--muted);font-size:.9rem}
+.holder{overflow:hidden}
+
+/* ================= Pappersarken (alltid svart på vitt) ================= */
+.sheet{background:#fff;color:#111;width:210mm;height:296.5mm;padding:10mm;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18);font:10pt/1.35 Inter,Arial,sans-serif;position:relative;transform-origin:0 0}
+.sheet.land{width:297mm;height:209.5mm;padding:8mm}
+.sheet h2{font:400 22pt/1 "IM Fell English SC",Georgia,serif;margin:0 0 3mm;color:#111}
+.sheet h3{font:700 11pt/1.2 Inter,Arial,sans-serif;margin:0 0 1.5mm}
+.sheet p{margin:0 0 2mm}
+.sheet .foot{position:absolute;left:10mm;right:10mm;bottom:5mm;font-size:7pt;color:#666;display:flex;justify-content:space-between}
+.sheet.land .foot{left:8mm;right:8mm;bottom:3mm}
+.cut{border:.3mm dashed #888}
+.fell{font-family:"IM Fell English SC",Georgia,serif}
+
+/* Regelbladet */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:3mm 5mm;font-size:9.2pt;line-height:1.3}
+.rules .box{border:.4mm solid #111;border-radius:2mm;padding:2.5mm 3.5mm}
+.rules .box.wide{grid-column:1/-1}
+.rules ol,.rules ul{margin:0;padding-left:5mm}
+.rules li{margin-bottom:1mm}
+.rules .round{border-left:2mm solid #111}
+.rules .tag{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:.3mm solid #111;border-radius:1mm;padding:0 1.5mm;margin-left:1.5mm;vertical-align:1px}
+.lead{font-size:10pt}
+
+/* Planritningen */
+.plan{position:relative;margin:0 auto}
+.cell{position:absolute;border:.6mm solid #111;border-radius:1mm;background:#fff;padding:1.3mm 1.8mm}
+.cell .nm{font:700 9pt/1.1 Inter,Arial,sans-serif}
+.cell .meta{display:flex;align-items:center;justify-content:space-between;margin-top:1.2mm;font-size:7pt;color:#333}
+.cell .nr{display:inline-flex;align-items:center;gap:1mm}
+.cell .nr i{display:inline-block;width:8mm;height:6mm;border:.3mm solid #111;border-radius:1mm}
+.cell .mt{display:inline-flex;align-items:center;gap:.8mm;border:.3mm solid #999;border-radius:3mm;padding:0 1.5mm;background:#f2f2f2}
+.cell .slot{position:absolute;left:2.5mm;right:2.5mm;bottom:1.5mm;height:20.5mm;border:.3mm dashed #bbb;border-radius:1mm;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:7pt}
+.cell.start{border-width:1mm}
+.door{position:absolute;background:#fff;border:.4mm solid #111}
+.door.h{height:4mm}
+.door.v{width:4mm}
+.brick{position:absolute;border:.4mm solid #111;background:repeating-linear-gradient(0deg,#111 0 .35mm,#fff .35mm 1.6mm)}
+.bricktxt{position:absolute;font-size:6.5pt;font-weight:700;background:#fff;padding:0 1mm;white-space:nowrap}
+.compass{position:absolute;right:0;top:-1mm;font-size:8pt;text-align:center;line-height:1.1}
+.planhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3mm}
+.planhead .fill{font-size:9pt}
+.planhead .fill i{display:inline-block;width:32mm;border-bottom:.3mm solid #111;margin-left:1mm}
+
+/* Rumskort */
+.cards{display:grid;grid-template-columns:repeat(4,46mm);grid-auto-rows:36mm;justify-content:center;margin-top:3mm}
+.rc{border:.3mm dashed #888;margin:-.15mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;position:relative}
+.rc .frame{position:absolute;inset:2mm;border:.5mm solid #111;border-radius:1.5mm}
+.rc .frame::after{content:"";position:absolute;inset:.8mm;border:.2mm solid #111;border-radius:1mm}
+.rc .nm{font:400 12.5pt/1.05 "IM Fell English SC",Georgia,serif;position:relative}
+.rc .sub{font-size:6.5pt;letter-spacing:.12em;text-transform:uppercase;color:#555;margin-top:1.2mm;position:relative}
+.rc svg{width:9mm;height:9mm;margin-bottom:1mm;position:relative}
+.rc.ghost .nm{font-size:14pt}
+.rc.pawn .frame{border-radius:50%;inset:5mm 9mm}
+.rc.pawn .frame::after{border-radius:50%}
+
+/* Lappar */
+.notes{display:grid;grid-template-columns:repeat(4,42mm);justify-content:center}
+.setlabel{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;font-size:8pt;font-weight:700;padding:5mm 0 1.5mm}
+.lp{height:20mm;border:.3mm dashed #888;margin:-.15mm;padding:1.4mm 2mm;display:flex;flex-direction:column;justify-content:space-between;font-size:7pt}
+.lp .t{display:flex;justify-content:space-between;align-items:baseline}
+.lp .t b{font-size:9pt}
+.lp .t span{font-size:8pt}
+.lp .ln{display:flex;align-items:flex-end;gap:1mm;white-space:nowrap}
+.lp .ln i{flex:1;border-bottom:.25mm solid #333;height:3mm}
+.lp .ln u{display:inline-block;width:5mm;border-bottom:.25mm solid #333;text-decoration:none;height:3mm;text-align:center}
+.lp.st{background:#f2f2f2}
+
+/* Fronten */
+.fronts{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;height:248mm}
+.fcol{border:.5mm solid #111;border-radius:2mm;padding:3mm;display:flex;flex-direction:column;align-items:center;gap:2mm}
+.fcol h3{text-align:center;margin:0}
+.fcol .sub{font-size:8pt;text-align:center;color:#333;margin:0}
+.end{width:100%;text-align:center;font-weight:800;font-size:9pt;border:.5mm solid #111;border-radius:1.5mm;padding:1.2mm;background:#eee}
+.end small{display:block;font-weight:500;font-size:7pt}
+.track{width:48mm;flex:1;border-left:.6mm solid #111;border-right:.6mm solid #111;padding:1.5mm 2.5mm;display:flex;flex-direction:column;gap:1.5mm}
+.track div{height:20mm;border:.3mm dashed #bbb;border-radius:1mm;flex:none;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:7pt}
+.pile{width:48mm;height:58mm;position:relative;margin-top:4mm}
+.pile div{position:absolute;width:42mm;height:20mm;border:.3mm solid #111;background:#fff;border-radius:1mm}
+.pilebox{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3mm}
+.arrow{font-size:16pt;line-height:1}
+
+/* Protokoll */
+.ptable{width:100%;border-collapse:collapse;font-size:9pt;margin:2mm 0 4mm}
+.ptable th,.ptable td{border:.3mm solid #111;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+.ptable th{background:#eee}
+.ptable td.big{height:17mm}
+.qs{margin:0;padding-left:5mm}
+.qs li{margin-bottom:1mm}
+.qs .ans{display:block;height:13mm;border-bottom:.3mm solid #bbb;margin-bottom:1mm}
+
+/* Facit */
+.fac{width:100%;border-collapse:collapse;font-size:8pt;margin:1mm 0 3mm}
+.fac th,.fac td{border:.25mm solid #999;padding:.6mm 1.5mm;text-align:center}
+.fac th{background:#eee}
+.fac td:first-child,.fac th:first-child{text-align:left}
+.fac tr.hit td{font-weight:700}
+.seq{font-size:8pt;margin:0 0 2mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.sheet ul.tight{margin:0 0 2mm;padding-left:4.5mm}
+.sheet ul.tight li{margin-bottom:.6mm}
+
+@media print{
+  @page{size:A4 portrait;margin:0}
+  @page liggande{size:A4 landscape;margin:0}
+  body{background:#fff}
+  .noprint,.hero,.intro,.sheethead{display:none !important}
+  .sheets{padding:0}
+  .wrap{max-width:none;padding:0}
+  .holder{height:auto !important;overflow:visible}
+  .sheet{box-shadow:none;zoom:1 !important;break-before:page}
+  .sheet.land{page:liggande}
+  .skip{display:none !important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">AI 1 · Sökalgoritmer · Pappersspel</p>
+    <h1>Spökjakten</h1>
+    <p>Ett spöke gömmer sig i Gråskogs herrgård. Eleverna letar efter det med rumskort och lappar som de klipper ut – men de får inte välja fritt. De följer husets regler, precis som en dator följer en algoritm: först med en kö (bredden först), sedan med en hög (djupet först) och sist med en spökmätare (A*).</p>
+    <p><a href="../moment/algoritmer/">← Algoritmer och sökning</a> · <a href="../herrgarden/">Spela Gråskogs herrgård på datorn</a></p>
+  </div>
+</header>
+
+<main>
+<div class="wrap intro">
+  <section>
+    <h2>Kort om upplägget</h2>
+    <p>Grupper om tre spelar fyra omgångar på samma planritning. Varje upptäckt rum får en lapp, och lappen läggs i <b>fronten</b> – en kö, en hög eller en sorterad rad. Utforskaren får bara öppna det rum som lappen säger. På varje lapp skriver man vilket rum man kom ifrån, och när spöket är hittat följer man de lapparna baklänges och får vägen. Det tar ungefär 45 minuter och fungerar bra som introduktion innan eleverna spelar <a href="../herrgarden/">Gråskogs herrgård</a> eller använder <a href="../sokning/">Sökning</a>.</p>
+  </section>
+  <section>
+    <h2>Skriv ut</h2>
+    <p>Välj vilka ark som ska skrivas ut. Arken är gjorda för A4 och skrivs ut i svartvitt. Planritningen är liggande. Välj <i>Inga marginaler</i> och skala 100 % i utskriftsdialogen om det går.</p>
+    <ul class="printlist" id="printlist"></ul>
+    <div class="row noprint">
+      <button class="btn" id="printbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Skriv ut valda ark</button>
+      <a class="btn ghost" href="#h-facit">Gå till lärarhandledningen</a>
+    </div>
+  </section>
+  <p class="note">Tips: Lägg planritningen i en plastficka och skriv med whiteboardpenna, så räcker ett ark per grupp. Rumskorten kan återanvändas mellan klasser – kopiera dem gärna på tjockare papper.</p>
+</div>
+
+<div class="wrap sheets" id="sheets"></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ============ Huset – samma som i Gråskogs herrgård ============ */
+const R = {
+  hall:{n:"Entréhallen",x:2,y:3}, salong:{n:"Salongen",x:2,y:2}, trapp:{n:"Trapphallen",x:1,y:2}, barn:{n:"Barnkammaren",x:0,y:2},
+  kapell:{n:"Kapellet",x:0,y:3}, sal:{n:"Stora salen",x:1,y:1}, arbet:{n:"Arbetsrummet",x:0,y:1}, torn:{n:"Tornrummet",x:0,y:0},
+  bibl:{n:"Biblioteket",x:1,y:0}, musik:{n:"Musikrummet",x:2,y:0}, mat:{n:"Matsalen",x:2,y:1}, kok:{n:"Köket",x:3,y:1},
+  servg:{n:"Serveringsgången",x:3,y:2}, tjan:{n:"Tjänarflygeln",x:4,y:2}, skaff:{n:"Skafferiet",x:4,y:1}, orang:{n:"Orangeriet",x:3,y:0},
+  vinter:{n:"Vinterträdgården",x:4,y:0}
+};
+const DOORS = [["hall","salong"],["salong","trapp"],["salong","servg"],["salong","mat"],["trapp","barn"],["trapp","sal"],["barn","kapell"],["barn","arbet"],
+  ["arbet","sal"],["arbet","torn"],["sal","mat"],["sal","bibl"],["bibl","torn"],["bibl","musik"],["mat","kok"],["mat","musik"],["kok","servg"],["kok","skaff"],
+  ["servg","tjan"],["tjan","skaff"],["musik","orang"],["orang","vinter"]];
+const DIRS = [[0,-1],[1,0],[0,1],[-1,0]]; // N, Ö, S, V
+const IDS = Object.keys(R);
+const ADJ = {}; IDS.forEach(id => ADJ[id] = []);
+DOORS.forEach(([a,b]) => { ADJ[a].push(b); ADJ[b].push(a); });
+const exits = id => { const o=[]; for (const [dx,dy] of DIRS) { const t = ADJ[id].find(b => R[b].x===R[id].x+dx && R[b].y===R[id].y+dy); if (t) o.push(t); } return o; };
+const GOAL3 = "vinter";
+const H = {}; IDS.forEach(id => H[id] = Math.round(Math.hypot(R[id].x-R[GOAL3].x, R[id].y-R[GOAL3].y)*10)/10);
+const f1 = v => v.toFixed(1).replace(".", ",");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ============ Pappersreglerna, exakt som på regelbladet ============ */
+function paper(kind, goal){
+  const pile = new Set(IDS.filter(i => i!=="hall"));
+  let front = [{id:"hall", g:0, from:null, n:0}], cnt = 0, maxFront = 1;
+  const opened = [], from = {};
+  while (front.length){
+    let cur;
+    if (kind==="bfs") cur = front.shift();
+    else if (kind==="dfs") cur = front.pop();
+    else { // A*: lägst g+h, vid lika lägst h, sedan den som lades ut först
+      let bi = 0;
+      front.forEach((c,i) => { const b = front[bi], s = Math.round((c.g+H[c.id])*10), sb = Math.round((b.g+H[b.id])*10);
+        if (s<sb || (s===sb && (H[c.id]<H[b.id] || (H[c.id]===H[b.id] && c.n<b.n)))) bi = i; });
+      cur = front.splice(bi,1)[0];
+    }
+    opened.push(cur.id); from[cur.id] = cur.from;
+    if (cur.id===goal) break;
+    for (const to of exits(cur.id)){
+      if (pile.has(to)){ pile.delete(to); front.push({id:to, g:cur.g+1, from:cur.id, n:++cnt}); }
+      else if (kind==="astar"){ const f = front.find(c => c.id===to); if (f && f.g>cur.g+1){ f.g=cur.g+1; f.from=cur.id; } }
+    }
+    maxFront = Math.max(maxFront, front.length);
+  }
+  const path = []; if (opened.includes(goal)) { let c = goal; while (c){ path.unshift(c); c = from[c]; } }
+  return {opened, path, maxFront};
+}
+// Mätarvandringen: gå alltid till ett obesökt grannrum med lägst mätare, annars tillbaka samma väg.
+function meterWalk(goal){
+  let cur = "hall", steps = 0; const seen = new Set([cur]), trail = [cur], route = [cur];
+  while (cur!==goal && steps<100){
+    const opts = exits(cur).filter(t => !seen.has(t));
+    if (opts.length){ let best = opts[0]; opts.forEach(t => { if (H[t]<H[best]) best = t; }); cur = best; seen.add(cur); trail.push(cur); }
+    else { trail.pop(); cur = trail[trail.length-1]; }
+    route.push(cur); steps++;
+  }
+  return {steps, route};
+}
+
+/* ============ Ark ============ */
+const SHEETS = [];
+const sheet = (id, title, qty, html, land, def=true) => SHEETS.push({id, title, qty, html, land, def});
+const foot = txt => `<div class="foot"><span>Spökjakten · AI 1 · ${txt}</span><span>prolixab.github.io/ai1/spokjakten</span></div>`;
+const ghostSVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28 V14 a9 9 0 0 1 18 0 V28 l-3 -3 -3 3 -3 -3 -3 3 -3 -3 Z" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="12.5" cy="14" r="2" fill="#111"/><circle cx="19.5" cy="14" r="2" fill="#111"/><ellipse cx="16" cy="20" rx="2" ry="2.6" fill="#111"/></svg>`;
+const doorSVG = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 29 V8 a7 7 0 0 1 14 0 V29" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="19" cy="18" r="1.4" fill="#111"/><path d="M5 29 H27" stroke="#111" stroke-width="1.8"/></svg>`;
+
+// 1. Regelblad
+sheet("regler", "Regelblad", "1 per grupp", `
+<h2>Spökjakten – regler</h2>
+<p class="lead">Ett spöke gömmer sig någonstans i Gråskogs herrgård. Ni ska hitta det – men ni får inte välja fritt vart ni går. Ni måste följa husets regler, precis som en dator följer en algoritm. Tre spelare per grupp.</p>
+<div class="rules">
+  <div class="box">
+    <h3>Förberedelser</h3>
+    <ol>
+      <li>Klipp ut rumskorten och lapparna.</li>
+      <li>Lägg planritningen på bordet och lägg varje rumskort på sitt rum.</li>
+      <li>Blunda! Grannlaget gömmer spökbrickan under ett av rumskorten (inte i Entréhallen).</li>
+      <li>Ta fram en ny uppsättning lappar. Högen med lappar betyder: <i>rum vi inte har upptäckt än</i>.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h3>Roller – byt varje omgång</h3>
+    <ul>
+      <li><b>Utforskaren</b> öppnar det rum som lappen säger – och inget annat.</li>
+      <li><b>Frontvakten</b> sköter lapparna i fronten och ser till att regeln följs.</li>
+      <li><b>Skrivaren</b> skriver numren på planen och fyller i protokollet.</li>
+    </ul>
+  </div>
+  <div class="box wide">
+    <h3>Ett drag</h3>
+    <ol>
+      <li><b>Ta ut</b> nästa lapp ur fronten. Omgångens regel säger vilken. I början ligger bara Entréhallens lapp i fronten.</li>
+      <li><b>Öppna rummet:</b> utforskaren lyfter bort rumskortet och lägger det åt sidan. Skrivaren skriver nästa nummer (1, 2, 3 …) i rutan <i>Nr</i>. Lägg lappen i rummets ruta på planen. Ligger spöket där? Då är ni klara!</li>
+      <li><b>Leta dörrar:</b> gå igenom rummets dörrar i ordningen <b>N, Ö, S, V</b>. För varje dörr till ett rum vars lapp fortfarande ligger i högen: skriv det här rummets namn under <i>Kom från</i> på lappen och lägg den i fronten.</li>
+      <li>Ett rum utan kort är redan undersökt. Ett rum vars lapp ligger i fronten är redan upptäckt. Inget rum får mer än en lapp.</li>
+    </ol>
+  </div>
+  <div class="box round">
+    <h3>Omgång 1 · Huldas kö <span class="tag">Bredden först</span></h3>
+    <p>Kökspigan Hulda är rättvis: den som har väntat längst kommer först.</p>
+    <ul><li>Nya lappar ställs sist i kön vid <b>IN</b>.</li><li>Ta alltid lappen vid <b>UT</b>.</li></ul>
+  </div>
+  <div class="box round">
+    <h3>Omgång 2 · Edvins hög <span class="tag">Djupet först</span></h3>
+    <p>Spökpojken Edvin är otålig: det senaste är alltid mest spännande.</p>
+    <ul><li>Lägg nya lappar <b>överst</b> i högen.</li><li>Ta alltid den <b>översta</b> lappen.</li><li>Spöket ligger kvar på samma ställe! Ni vet var det är – men följ regeln ändå.</li></ul>
+  </div>
+  <div class="box round">
+    <h3>Omgång 3 · Grevinnans mätare <span class="tag">A*</span></h3>
+    <p>Nu vet ni var målet är: grevinnan väntar i <b>Vinterträdgården</b>. Ingen spökbricka behövs. Mätaren (h) i varje rum visar avståndet dit fågelvägen.</p>
+    <ul><li>Skriv <b>g</b> på nya lappar: antal steg från Entréhallen = g för rummet ni står i + 1. Räkna ut <b>g + h</b>.</li>
+      <li>Ta alltid lappen med <b>lägst g + h</b>. Vid lika: lägst h. Fortfarande lika: den som lades ut först.</li>
+      <li>Hittar ni en kortare väg till en lapp som redan ligger i fronten? Stryk och skriv nytt g och ny <i>Kom från</i>.</li></ul>
+  </div>
+  <div class="box round">
+    <h3>Extra · Mätarvandringen <span class="tag">Girig</span></h3>
+    <p>Inga lappar. Ställ pjäsen i Entréhallen och gå mot Vinterträdgården.</p>
+    <ul><li>Gå alltid in genom den dörr där mätaren visar <b>lägst</b>, till ett rum ni inte varit i. Vid lika: ordningen N, Ö, S, V.</li>
+      <li>Finns inget sådant rum? Gå tillbaka samma väg ni kom.</li><li>Räkna varje steg.</li></ul>
+  </div>
+  <div class="box wide">
+    <h3>När omgången är slut</h3>
+    <p style="margin:0">Leta upp lappen i rummet där spöket (eller grevinnan) fanns. Läs <i>Kom från</i>, gå till det rummets lapp och läs <i>Kom från</i> igen – ända tills ni är i Entréhallen. Det är vägen ni har hittat! Skriv den baklänges i protokollet och räkna stegen. Spara planen och lägg fram en ny plan för nästa omgång.</p>
+  </div>
+</div>
+${foot("Regelblad")}`);
+
+// 2. Planritning
+(function(){
+  const CW=48, CH=38, GAP=8, TOP=0;
+  const px = id => ({l: R[id].x*(CW+GAP), t: TOP+R[id].y*(CH+GAP)});
+  let h = "";
+  for (const id of IDS){
+    const p = px(id);
+    h += `<div class="cell${id==="hall"?" start":""}" style="left:${p.l}mm;top:${p.t}mm;width:${CW}mm;height:${CH}mm">
+      <div class="nm">${esc(R[id].n)}${id==="hall"?" · START":""}</div>
+      <div class="meta"><span class="nr">Nr <i></i></span><span class="mt" title="Mätare">h ${f1(H[id])}</span></div>
+      <div class="slot">lappen här</div></div>`;
+  }
+  for (const [a,b] of DOORS){
+    const A = px(a), B = px(b);
+    if (R[a].y===R[b].y){ const l = Math.min(A.l,B.l)+CW-1, t = A.t+CH/2-2; h += `<div class="door h" style="left:${l}mm;top:${t}mm;width:${GAP+2}mm"></div>`; }
+    else { const t = Math.min(A.t,B.t)+CH-1, l = A.l+CW/2-2; h += `<div class="door v" style="left:${l}mm;top:${t}mm;height:${GAP+2}mm"></div>`; }
+  }
+  const S = px("skaff"); // igenmurad dörr norr om Skafferiet
+  h += `<div class="brick" style="left:${S.l+CW/2-2.5}mm;top:${S.t-GAP-.5}mm;width:5mm;height:${GAP+1}mm"></div>
+        <div class="bricktxt" style="left:${S.l+CW/2+3}mm;top:${S.t-GAP/2-1.8}mm">igenmurad – ingen dörr</div>`;
+  const W = 5*CW+4*GAP, HH = 4*CH+3*GAP;
+  sheet("plan", "Planritning", "1 per omgång, eller 1 i plastficka", `
+  <div class="planhead"><h2 style="margin:0">Gråskogs herrgård</h2>
+    <div class="fill">Omgång <i style="width:12mm"></i> &nbsp; Grupp <i></i></div>
+    <div class="fill" style="font-size:8pt;text-align:right">N ↑ &nbsp; Dörrar = små rutor mellan rummen<br>h = grevinnans mätare (omgång 3)</div></div>
+  <div class="plan" style="width:${W}mm;height:${HH}mm">${h}</div>
+  ${foot("Planritning")}`, true);
+})();
+
+// 3. Rumskort
+(function(){
+  let h = "";
+  for (const id of IDS) h += `<div class="rc"><span class="frame"></span>${doorSVG}<div class="nm">${esc(R[id].n)}</div><div class="sub">Lyft kortet</div></div>`;
+  for (let i=0;i<3;i++) h += `<div class="rc ghost"><span class="frame"></span>${ghostSVG}<div class="nm">Spöket!</div><div class="sub">Göms under ett rum</div></div>`;
+  h += `<div class="rc pawn"><span class="frame"></span><div class="nm" style="font-size:11pt">Pjäs</div><div class="sub">Mätarvandringen</div></div>`;
+  sheet("kort", "Rumskort och spökbrickor", "1 per grupp", `
+  <h2>Rumskort</h2>
+  <p>Klipp längs de streckade linjerna. Lägg varje rumskort på sitt rum på planen. Spökbrickan göms under ett av korten – det finns tre, så en reserv eller två. Pjäsen används i mätarvandringen.</p>
+  <div class="cards">${h}</div>
+  ${foot("Rumskort")}`);
+})();
+
+// 4. Lappar (två uppsättningar per ark)
+(function(){
+  const order = ["hall", ...IDS.filter(i => i!=="hall")];
+  const set = mark => order.map(id => {
+    const st = id==="hall";
+    return `<div class="lp${st?" st":""}"><div class="t"><b>${esc(R[id].n)}</b><span>${mark}</span></div>
+      <div class="ln">Kom från: ${st?"<b>START</b><i style='visibility:hidden'></i>":"<i></i>"}</div>
+      <div class="ln">g ${st?"<b>0</b>":"<u></u>"} + h ${f1(H[id])} = ${st?"<b>"+f1(H[id])+"</b>":"<u style='width:7mm'></u>"}</div></div>`;
+  }).join("");
+  sheet("lappar", "Lappar", "2 per grupp (4 uppsättningar)", `
+  <h2 style="margin-bottom:1mm">Lappar</h2>
+  <p style="font-size:8.5pt;margin-bottom:1mm">Två uppsättningar – en per omgång. Klipp ut och håll isär uppsättningarna. Den grå lappen (Entréhallen) börjar i fronten. g och h behövs bara i omgång 3.</p>
+  <div class="notes"><div class="setlabel"><span>Uppsättning ●</span><span>Omgång: ______</span></div>${set("●")}
+  <div class="setlabel"><span>Uppsättning ■</span><span>Omgång: ______</span></div>${set("■")}</div>
+  ${foot("Lappar")}`);
+})();
+
+// 5. Fronten
+(function(){
+  const slots = n => Array.from({length:n}, () => `<div>lapp</div>`).join("");
+  sheet("fronten", "Fronten: kö, hög och rad", "1 per grupp", `
+  <h2>Fronten</h2>
+  <p>Fronten är alla rum ni har upptäckt men ännu inte öppnat. Regeln för omgången bestämmer var nya lappar läggs och vilken lapp som tas ut härnäst.</p>
+  <div class="fronts">
+    <div class="fcol"><h3>Omgång 1 · Huldas kö</h3><p class="sub">Bredden först</p>
+      <div class="end">↑ UT<small>Ta alltid den översta lappen</small></div>
+      <div class="track">${slots(8)}</div>
+      <div class="end">↑ IN<small>Nya lappar ställs sist. Flytta upp alla lappar när den översta tagits.</small></div></div>
+    <div class="fcol"><h3>Omgång 2 · Edvins hög</h3><p class="sub">Djupet först</p>
+      <div class="pilebox">
+        <div class="end">↓ TOPP ↑<small>Lägg nya lappar överst – ta alltid den översta</small></div>
+        <div class="pile"><div style="left:6mm;top:0"></div><div style="left:4mm;top:5mm"></div><div style="left:2mm;top:10mm"></div><div style="left:0;top:15mm;display:flex;align-items:center;justify-content:center;font-size:8pt;color:#555">lägg högen här</div></div>
+        <p class="sub" style="margin-top:6mm">Lappen som lades sist tas först. Tänk på en stapel tallrikar: man tar inte den understa.</p>
+        <p class="sub">Lägg lapparna i ordningen N, Ö, S, V – då hamnar väster överst.</p>
+      </div></div>
+    <div class="fcol"><h3>Omgång 3 · Grevinnans rad</h3><p class="sub">A*</p>
+      <div class="end">↑ UT<small>Lägst g + h överst – ta den</small></div>
+      <div class="track">${slots(8)}</div>
+      <div class="end">Sortera in<small>Nya lappar läggs på rätt plats efter g + h, inte sist</small></div></div>
+  </div>
+  ${foot("Fronten")}`);
+})();
+
+// 6. Protokoll
+sheet("protokoll", "Protokoll", "1 per grupp", `
+<h2>Protokoll</h2>
+<p>Grupp: ____________________ &nbsp; Spöket låg i (omgång 1–2): ____________________</p>
+<table class="ptable">
+  <tr><th style="width:27%">Omgång</th><th style="width:15%">Antal öppnade rum</th><th>Vägen från Entréhallen (följ <i>Kom från</i> baklänges)</th><th style="width:12%">Steg i vägen</th></tr>
+  <tr><td><b>1 · Huldas kö</b><br>Bredden först</td><td class="big"></td><td></td><td></td></tr>
+  <tr><td><b>2 · Edvins hög</b><br>Djupet först</td><td class="big"></td><td></td><td></td></tr>
+  <tr><td><b>3 · Grevinnans mätare</b><br>A*, mål Vinterträdgården</td><td class="big"></td><td></td><td></td></tr>
+  <tr><td><b>Extra · Mätarvandringen</b><br>Girig, mål Vinterträdgården</td><td class="big" style="font-size:8pt;color:#555">Antal steg:</td><td></td><td></td></tr>
+</table>
+<h3>Diskutera och svara</h3>
+<ol class="qs">
+  <li>Lägg planerna från omgång 1 och 2 bredvid varandra. Hur sprider sig numren i huset i varje omgång?<span class="ans"></span></li>
+  <li>Vilken omgång öppnade flest rum? Hittade båda omgångarna den kortaste vägen?<span class="ans"></span></li>
+  <li>I omgång 2 visste ni redan var spöket låg. Fick ni gå dit direkt? Vad säger det om hur en algoritm "vet" saker?<span class="ans"></span></li>
+  <li>Ingen ritade vägen – ändå kunde ni läsa den baklänges. Hur gick det till?<span class="ans"></span></li>
+  <li>Varför öppnade omgång 3 färre rum? Vad hade hänt om mätaren visat fel?<span class="ans"></span></li>
+  <li>Mätarvandringen gick mot samma mål. Varför tog den så många steg?<span class="ans"></span></li>
+</ol>
+${foot("Protokoll")}`);
+
+// 7. Facit och lärarhandledning
+(function(){
+  const bfs = paper("bfs", null), dfs = paper("dfs", null);
+  const nm = id => R[id].n;
+  const seq = r => r.opened.map((id,i) => `${i+1} ${esc(nm(id))}`).join(" · ");
+  let rows = "";
+  for (const id of IDS.filter(i => i!=="hall")){
+    const b = paper("bfs", id), d = paper("dfs", id);
+    rows += `<tr><td>${esc(nm(id))}</td><td>${b.opened.length}</td><td>${b.path.length-1}</td><td>${d.opened.length}</td><td>${d.path.length-1}</td></tr>`;
+  }
+  const a = paper("astar", GOAL3), b3 = paper("bfs", GOAL3), w = meterWalk(GOAL3);
+  const pth = p => p.map(id => esc(nm(id))).join(" → ");
+  window.SPOK = {bfs, dfs, a, b3, w, paper, meterWalk, H};
+  sheet("facit", "Lärarhandledning och facit", "1 till läraren", `
+  <h2>Lärarhandledning och facit</h2>
+  <div class="two">
+    <div>
+      <h3>Syfte</h3>
+      <p>Eleverna gör själva det en sökalgoritm gör: håller reda på en <b>front</b> (upptäckta men oöppnade rum), markerar <b>besökta</b> rum och sparar en <b>förälder</b> (<i>Kom från</i>) för varje rum. De upplever skillnaden mellan kö och stack med händerna och ser att en heuristik sparar arbete.</p>
+      <h3>Material per grupp om tre</h3>
+      <ul class="tight"><li>Regelblad, fronten, protokoll och rumskort: 1 vardera</li><li>Planritning: 4 (en per omgång) eller 1 i plastficka</li><li>Lappar: 2 ark, plus sax</li></ul>
+      <h3>Genomförande (ca 45 min)</h3>
+      <ul class="tight"><li><b>5 min</b> Klipp, läs regeln för ett drag tillsammans. Visa ett drag på tavlan.</li>
+        <li><b>10 min</b> Omgång 1. Grupperna gömmer spöket åt varandra.</li>
+        <li><b>8 min</b> Omgång 2 med spöket kvar på samma plats.</li>
+        <li><b>8 min</b> Omgång 3 och mätarvandringen.</li>
+        <li><b>15 min</b> Samla resultat på tavlan och diskutera.</li></ul>
+      <h3>Vad eleverna bör upptäcka</h3>
+      <ul class="tight"><li>Kön sprider sig i ringar från Entréhallen. Vägen blir alltid kortast.</li>
+        <li>Högen rusar iväg åt väster och upp, och kommer tillbaka först vid återvändsgränder. Vägen kan bli mycket lång – även när den hittar fort.</li>
+        <li>Olika grupper har spöket på olika ställen, så ibland vinner högen på antal öppnade rum. Tabellen visar varför.</li>
+        <li>Mätaren styr A* mot målet: ${a.opened.length} öppnade rum mot ${b3.opened.length} för kön, med samma väglängd ${a.path.length-1}.</li>
+        <li>Mätarvandringen går ${w.steps} steg – in i Skafferiet där mätaren visar ${f1(H.skaff)} men dörren är igenmurad, och sedan tillbaka. A*:s väg är ${a.path.length-1} steg.</li></ul>
+      <h3>Diskussion</h3>
+      <ul class="tight"><li>Vad motsvarar lapparna, högen med lappar och de borttagna korten i en dator?</li>
+        <li>Varför måste ett rum bara få en lapp? Vad händer annars?</li>
+        <li>Vad behöver man veta för att kunna använda en mätare? (Var målet är.)</li></ul>
+    </div>
+    <div>
+      <h3>Facit – spökets plats (omgång 1–2)</h3>
+      <table class="fac"><tr><th>Spöket i</th><th>Kö: öppnade</th><th>Kö: väg</th><th>Hög: öppnade</th><th>Hög: väg</th></tr>${rows}</table>
+      <p class="seq"><b>Kön öppnar rummen i ordningen:</b> ${seq(bfs)}.</p>
+      <p class="seq"><b>Högen öppnar rummen i ordningen:</b> ${seq(dfs)}.</p>
+      <p class="seq"><b>Omgång 3 (A*):</b> ${seq(a)}. Väg: ${pth(a.path)} (${a.path.length-1} steg).</p>
+      <p class="seq"><b>Mätarvandringen:</b> ${pth(w.route)} (${w.steps} steg).</p>
+      <p class="seq" style="color:#555">Högen i pappersspelet ger varje rum högst en lapp. Det är en förenklad djupet först – ordningen kan skilja sig lite från den i Gråskogs herrgård och Sökning, där samma rum kan ligga flera gånger i stacken.</p>
+    </div>
+  </div>
+  ${foot("Lärarhandledning")}`, false, false);
+})();
+
+/* ============ Rendera ============ */
+const list = document.getElementById("printlist"), box = document.getElementById("sheets");
+SHEETS.forEach(s => {
+  list.insertAdjacentHTML("beforeend", `<li><label><input type="checkbox" data-s="${s.id}" ${s.def?"checked":""}><b>${esc(s.title)}</b><span class="q">${esc(s.qty)}</span></label></li>`);
+  box.insertAdjacentHTML("beforeend", `<div class="sheethead" id="h-${s.id}"><h3>${esc(s.title)}</h3><span>${esc(s.qty)}${s.land?" · liggande":""}</span></div>
+    <div class="holder" data-hold="${s.id}"><div class="sheet${s.land?" land":""}${s.def?"":" skip"}" id="ark-${s.id}">${s.html}</div></div>`);
+});
+list.addEventListener("change", e => { const s = e.target.dataset.s; if (s) document.getElementById("ark-"+s).classList.toggle("skip", !e.target.checked); });
+document.getElementById("printbtn").addEventListener("click", () => window.print());
+function fit(){
+  document.querySelectorAll(".holder").forEach(h => {
+    const sh = h.firstElementChild; sh.style.zoom = 1;
+    const z = Math.min(1, h.clientWidth / sh.offsetWidth);
+    sh.style.zoom = z; h.style.height = "";
+  });
+}
+addEventListener("resize", fit); fit();
+if (document.fonts) document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>

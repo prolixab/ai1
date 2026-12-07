@@ -27,6 +27,8 @@ Digitalt kursmaterial för **AI 1** på Teknikprogrammet vid Erik Dahlbergsgymna
 │   └── index.html      ← Grafer och träd (bygg grafer, BFS, DFS, Dijkstra, trädgenomgångar)
 ├── herrgarden/
 │   └── index.html      ← Gråskogs herrgård (textäventyr om sökalgoritmer)
+├── spokjakten/
+│   └── index.html      ← Spökjakten (pappersspel om sökalgoritmer, att skriva ut)
 ├── bias/
 │   ├── index.html      ← Bias i AI (skev data, proxyer, rättvisemått, återkopplingsloopar)
 │   └── larare.html     ← Lärarhandledning till Bias i AI

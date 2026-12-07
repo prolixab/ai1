@@ -112,7 +112,8 @@
 <!-- ================= ÖVA ================= -->
 <section class="view" id="ova" aria-label="Öva" hidden>
   <h2>Öva</h2>
-  <p class="lead">Här är samma sorters uppgifter som i kunskapsbedömningen, men med nya träd varje gång. Tryck <b>Rätta</b> för att se hur det gick och <b>Visa lösning</b> om du kör fast. Inget av det här skickas till läraren.</p>
+  <p class="lead">Här är samma sorters uppgifter som i kunskapsbedömningen, men med nya träd varje gång. Tryck <b>Rätta</b> för att se hur det gick och <b>Visa lösning</b> om du kör fast. Det som räknas är om du får full poäng utan att först titta på lösningen.</p>
+  <p class="status" id="ovaNote"></p>
   <div id="practice"></div>
 </section>
 
@@ -197,8 +198,31 @@ document.querySelectorAll("[data-check]").forEach((el) => {
 });
 
 /* ================= Öva ================= */
+// Övningarna skickas till lärarpanelen som ett eget material. Klar = full poäng utan att ha tittat på lösningen.
+const OVA = "bfs-ova", OKEY = "bfs-ova-framsteg";
+const oLoad = () => { try { return JSON.parse(localStorage.getItem(OKEY)) || {}; } catch (e) { return {}; } };
+const oSave = (v) => { try { localStorage.setItem(OKEY, JSON.stringify(v)); } catch (e) { /* ingen lagring */ } };
+const OMANIFEST = () => ({ id: OVA, title: "Bredden först – övningar", url: location.origin + location.pathname + "#ova",
+  items: B.PRACTICE.map((id, i) => ({ id, title: `${i + 1}. ${B.Q[id].title}`, kind: "exercise" })) });
+// Panelens färger: c = klar direkt (grön), s = klar efter flera försök (gul), v = fel eller tittat på lösningen (röd).
+function oStatus(r) { return r.full ? (r.clean ? "c" : "s") : "v"; }
+function reportPractice() {
+  if (!window.Framsteg || !ident()) return;
+  const P = oLoad(), items = {};
+  Object.entries(P).forEach(([id, r]) => { if (B.Q[id]) items[id] = { s: oStatus(r), score: r.best || 0, max: B.Q[id].pts }; });
+  if (Object.keys(items).length) Framsteg.report(OVA, items, OMANIFEST());
+}
+function oRecord(id, f) { const P = oLoad(); P[id] = P[id] || { best: 0, tries: 0 }; f(P[id]); oSave(P); reportPractice(); updPracticeNote(); }
+function updPracticeNote() {
+  const el = $("ovaNote"); if (!el) return;
+  const P = oLoad(), n = B.PRACTICE.filter((id) => P[id] && P[id].full).length;
+  el.innerHTML = `<b>${n} av ${B.PRACTICE.length}</b> övningar klara (full poäng utan att titta på lösningen). ` +
+    (ident() ? "Din lärare ser hur det går för dig." : `Koppla dig till klassen, så ser din lärare vilka övningar du har gjort. <button class="btn sm" type="button" id="ovaConnect">Koppla till klassen</button>`);
+  const c = $("ovaConnect"); if (c) c.onclick = () => Framsteg.openDialog(() => { reportPractice(); updPracticeNote(); });
+}
 let practiceDone = false;
 function renderPractice() {
+  updPracticeNote();
   if (practiceDone) return; practiceDone = true;
   const box = $("practice");
   B.PRACTICE.forEach((id, i) => {
@@ -206,13 +230,16 @@ function renderPractice() {
     let data, ans, locked = false;
     const fresh = () => { data = B.Q[id].gen(B.rng(Math.random() * 4294967296)); ans = B.Q[id].blank(); locked = false; draw(); };
     function draw(res) {
-      card.innerHTML = `<header><span class="no">Övning ${i + 1}</span><h3>${B.Q[id].title}</h3></header><div class="body"></div>
-        ${res ? `<div class="result ${res.score === B.Q[id].pts ? "ok" : "bad"}"><b>${res.score} av ${B.Q[id].pts} poäng.</b><ul>${res.parts.map(([ok, t]) => `<li>${ok ? "✓" : "✗"} ${B.esc(t)}</li>`).join("")}</ul></div>` : ""}
+      const done = (oLoad()[id] || {}).full;
+      card.innerHTML = `<header><span class="no">Övning ${i + 1}</span><h3>${B.Q[id].title}</h3>${done ? `<span class="pts done-mark">✓ Klar</span>` : ""}</header><div class="body"></div>
+        ${res ? `<div class="result ${res.score === B.Q[id].pts ? "ok" : "bad"}"><b>${res.score} av ${B.Q[id].pts} poäng.</b>${locked ? " (Du har tittat på lösningen, så det räknas inte.)" : ""}<ul>${res.parts.map(([ok, t]) => `<li>${ok ? "✓" : "✗"} ${B.esc(t)}</li>`).join("")}</ul></div>` : ""}
         <div class="tools"><button class="btn primary" type="button" data-t="check">Rätta</button><button class="btn" type="button" data-t="show">Visa lösning</button><button class="btn" type="button" data-t="new">Ny uppgift</button></div>`;
       B.Q[id].view(card.querySelector(".body"), data, ans, { locked, onChange() {} });
       card.querySelector(".tools").onclick = (e) => { const t = e.target.closest("[data-t]"); if (!t) return;
-        if (t.dataset.t === "check") draw(B.Q[id].grade(data, ans));
-        if (t.dataset.t === "show") { ans = B.Q[id].solution(data); locked = true; draw(); }
+        if (t.dataset.t === "check") { const g = B.Q[id].grade(data, ans);
+          if (!locked) oRecord(id, (r) => { r.tries++; r.best = Math.max(r.best, g.score); if (g.score === B.Q[id].pts && !r.full) { r.full = true; r.clean = r.tries === 1 && !r.shown; } });
+          draw(g); }
+        if (t.dataset.t === "show") { ans = B.Q[id].solution(data); locked = true; oRecord(id, (r) => (r.shown = true)); draw(); }
         if (t.dataset.t === "new") fresh(); };
     }
     fresh();
@@ -312,7 +339,7 @@ function renderResult() {
 }
 if (window.Framsteg) {
   Framsteg.widget($("fsSlot"));
-  Framsteg.onConnect(() => { if (location.hash === "#bedomning") renderTest(); });
+  Framsteg.onConnect(() => { reportPractice(); updPracticeNote(); if (location.hash === "#bedomning") renderTest(); });
   Framsteg.onStatus((s) => { const el = $("sendStatus"); if (!el) return; el.textContent = s === "ok" ? "✓ Läraren har fått ditt resultat." : s === "pending" ? "Skickar till läraren …" : s === "no-class" ? "Klasskoden gäller inte längre. Prata med din lärare." : "Kunde inte skicka just nu. Låt sidan vara öppen eller öppna den igen senare, så skickas resultatet automatiskt."; });
 }
 showTab();

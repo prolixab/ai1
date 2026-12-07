@@ -14,7 +14,7 @@
 <header class="top wrap">
   <a class="back" href="../moment/algoritmer/">← Algoritmer och sökning</a>
   <h1>Bredden först</h1>
-  <p class="lead">Läs teorin, öva med nya grafer så många gånger du vill, och gör sedan kunskapsbedömningen. Den lämnas in digitalt till din lärare.</p>
+  <p class="lead">Läs teorin, öva med nya träd så många gånger du vill, och gör sedan kunskapsbedömningen. Den lämnas in digitalt till din lärare.</p>
   <div class="toprow">
     <nav class="tabs" aria-label="Delar">
       <a href="#teori" data-tab="teori">1. Teori</a>
@@ -29,40 +29,42 @@
 <!-- ================= TEORI ================= -->
 <section class="view" id="teori" aria-label="Teori">
   <div class="sec">
-    <h2><span class="n">1</span>Ett sökproblem</h2>
-    <p>Många problem handlar om att hitta en väg: från ett rum till ett annat, från en station till en annan, från ett läge i ett spel till ett annat. Vi ritar sådana problem som en <b>graf</b>.</p>
+    <h2><span class="n">1</span>Ett sökproblem i ett träd</h2>
+    <p>Många problem handlar om att leta upp något: en fil i en mapp, en person i ett släktträd, ett drag i ett spel. Ofta kan man rita möjligheterna som ett <b>träd</b>: man börjar högst upp, och varje val leder vidare nedåt.</p>
     <div class="terms">
-      <div><b>Nod</b>Ett läge man kan vara i, till exempel ett rum. Här ritad som en cirkel med en bokstav.</div>
-      <div><b>Kant</b>Ett streck mellan två noder: man kan gå direkt mellan dem i ett steg.</div>
-      <div><b>Grannar</b>De noder man kommer till i ett steg. Vi tar alltid grannarna i bokstavsordning.</div>
-      <div><b>Start och mål</b>Var sökningen börjar och vad den letar efter.</div>
+      <div><b>Nod</b>En cirkel med en bokstav, till exempel en mapp eller ett läge i ett spel.</div>
+      <div><b>Rot</b>Noden högst upp. Där börjar sökningen.</div>
+      <div><b>Barn och förälder</b>Noderna direkt under en nod är dess barn. Noden ovanför är dess förälder. Vi tar alltid barnen från vänster till höger.</div>
+      <div><b>Löv</b>En nod utan barn.</div>
+      <div><b>Nivå</b>Hur många steg ned från roten noden ligger. Roten är på nivå 0, dess barn på nivå 1, och så vidare.</div>
+      <div><b>Mål</b>Den nod som sökningen letar efter.</div>
     </div>
     <div id="g1"></div>
     <div class="check" data-check="0"></div>
   </div>
 
   <div class="sec">
-    <h2><span class="n">2</span>Idén: sök i ringar</h2>
-    <p>Bredden först (på engelska <i>breadth-first search</i>, BFS) söker försiktigt. Först tittar den på alla noder som ligger <b>ett</b> steg från start, sedan på alla som ligger <b>två</b> steg bort, sedan tre – som ringar på vattnet. Den går aldrig längre bort förrän allt närmare är undersökt.</p>
+    <h2><span class="n">2</span>Idén: sök nivå för nivå</h2>
+    <p>Bredden först (på engelska <i>breadth-first search</i>, BFS) söker igenom trädet <b>en nivå i taget</b>. Först roten, sedan alla noder på nivå 1 från vänster till höger, sedan alla på nivå 2, och så vidare. Den går aldrig längre ned förrän hela nivån ovanför är undersökt – sökningen går på bredden.</p>
     <div id="g2"></div>
-    <div class="legend"><span><i class="lg" style="background:var(--r1)"></i>1 steg</span><span><i class="lg" style="background:var(--r2)"></i>2 steg</span><span><i class="lg" style="background:var(--r3)"></i>3 steg</span></div>
+    <div class="legend"><span><i class="lg" style="background:var(--r1)"></i>Nivå 1</span><span><i class="lg" style="background:var(--r2)"></i>Nivå 2</span><span><i class="lg" style="background:var(--r3)"></i>Nivå 3</span></div>
     <div class="check" data-check="1"></div>
   </div>
 
   <div class="sec">
     <h2><span class="n">3</span>Kön håller ordning</h2>
-    <p>För att söka i ringar använder BFS en <b>kö</b>, precis som kön i en affär: den som har väntat längst kommer först. Nya noder ställer sig <b>sist</b> i kön (IN), och nästa nod tas alltid <b>först</b> i kön (UT).</p>
+    <p>För att söka nivå för nivå använder BFS en <b>kö</b>, precis som kön i en affär: den som har väntat längst kommer först. Nya noder ställer sig <b>sist</b> i kön (IN), och nästa nod tas alltid <b>först</b> i kön (UT).</p>
     <div class="terms">
-      <div><b>Upptäckt</b>Noden har lagts in i kön. Den läggs bara in en gång.</div>
-      <div><b>Öppnad</b>Noden har tagits ut ur kön, och dess grannar har undersökts.</div>
-      <div><b>Förälder (Kom från)</b>Den nod som en nod upptäcktes från.</div>
+      <div><b>Ta ut</b>Noden som står först i kön tas ut. Den är nu <i>öppnad</i>.</div>
+      <div><b>Lägga in</b>Den öppnade nodens barn läggs sist i kön, från vänster till höger.</div>
+      <div><b>Upptäckt</b>En nod som har lagts in i kön men inte tagits ut än.</div>
     </div>
     <div class="check" data-check="2"></div>
   </div>
 
   <div class="sec">
     <h2><span class="n">4</span>Se BFS arbeta</h2>
-    <p>Här söker BFS från <b>A</b> till <b>H</b>. Stega dig igenom och håll koll på kön. Pilarna visar varje nods förälder, och talet vid noden är hur många steg den ligger från A.</p>
+    <p>Här söker BFS från roten <b>A</b> efter målet <b>H</b>. Stega dig igenom och håll koll på kön. Talet vid noden är dess nivå.</p>
     <div class="player" id="player">
       <div id="pGraph"></div>
       <div class="vq" aria-label="Kön"><span class="end">↑ UT – tas härnäst</span><div class="pipe" id="pQueue"></div><span class="end">↑ IN – nya läggs sist</span></div>
@@ -77,23 +79,19 @@
     </div>
     <div class="legend"><span><i class="lg done"></i>Öppnad</span><span><i class="lg inq"></i>I kön</span><span><i class="lg undisc"></i>Inte upptäckt</span><span><i class="lg cur"></i>Tas ut nu</span></div>
     <h3>Algoritmen</h3>
-<pre class="code"><span class="k">lägg</span> start i kön och markera den som upptäckt
+<pre class="code"><span class="k">lägg</span> roten i kön
 <span class="k">så länge</span> kön inte är tom:
     <span class="k">ta ut</span> noden som står först i kön          <span class="c"># den har väntat längst</span>
-    <span class="k">om</span> noden är målet: klart!                  <span class="c"># följ Kom från baklänges</span>
-    <span class="k">för varje</span> granne, i bokstavsordning:
-        <span class="k">om</span> grannen inte är upptäckt:
-            markera grannen som upptäckt
-            Kom från[granne] = noden
-            <span class="k">lägg</span> grannen sist i kön
-<span class="k">om</span> kön tar slut: det finns ingen väg</pre>
+    <span class="k">om</span> noden är målet: klart!
+    <span class="k">lägg</span> nodens barn sist i kön, från vänster till höger
+<span class="k">om</span> kön tar slut: målet finns inte i trädet</pre>
     <p>Lägg märke till att målet testas när en nod <b>tas ut</b> ur kön, inte när den läggs in.</p>
     <div class="check" data-check="3"></div>
   </div>
 
   <div class="sec">
-    <h2><span class="n">5</span>Hitta vägen</h2>
-    <p>När målet tas ut ur kön vet BFS att det finns en väg – men inte vilken. Den hittar man genom att följa <b>Kom från</b> baklänges: från målet till dess förälder, till föräldern till den, och så vidare ända till start. Sedan läser man vägen åt andra hållet.</p>
+    <h2><span class="n">5</span>Vägen till målet</h2>
+    <p>När målet tas ut vet BFS att det finns. Vägen dit från roten hittar man genom att gå uppåt: från målet till dess förälder, till föräldern till den, och så vidare ända upp till roten. Sedan läser man vägen åt andra hållet. I ett träd finns det bara en väg från roten till varje nod.</p>
     <div id="g5"></div>
     <div class="check" data-check="4"></div>
   </div>
@@ -101,10 +99,10 @@
   <div class="sec">
     <h2><span class="n">6</span>Vad BFS kan – och inte kan</h2>
     <div class="terms">
-      <div><b>Hittar alltid en väg</b>Om det finns en väg hittar BFS den. Tar kön slut finns det ingen väg.</div>
-      <div><b>Minst antal steg</b>Noderna tas ut i ordning efter avstånd. Första gången målet tas ut har det därför nåtts med så få steg som möjligt.</div>
-      <div><b>Kön kan bli enorm</b>Har varje nod <i>b</i> nya grannar finns det <i>b</i> · <i>b</i> · … = <i>b</i><sup><i>d</i></sup> noder på avstånd <i>d</i>. Med 10 grannar och avstånd 6 är det en miljon noder.</div>
-      <div><b>Steg, inte kilometer</b>BFS räknar antalet steg. Är vissa steg längre än andra hittar BFS inte alltid den kortaste vägen i till exempel kilometer.</div>
+      <div><b>Hittar alltid målet</b>Finns målet i trädet hittar BFS det. Tar kön slut finns det inte.</div>
+      <div><b>Närmaste målet först</b>Noderna tas ut nivå för nivå. Finns det flera mål hittar BFS därför det som ligger närmast roten, alltså med minst antal steg.</div>
+      <div><b>Kön kan bli enorm</b>Har varje nod <i>b</i> barn finns det <i>b</i> · <i>b</i> · … = <i>b</i><sup><i>d</i></sup> noder på nivå <i>d</i>. Med 10 barn och nivå 6 är det en miljon noder.</div>
+      <div><b>Inte bara träd</b>BFS fungerar också i nät där man kan gå i cirklar, till exempel en karta. Då måste man komma ihåg vilka noder man redan har sett. Det kommer längre fram.</div>
     </div>
     <div class="check" data-check="5"></div>
     <p style="margin-top:18px"><a class="btn primary" href="#ova" style="text-decoration:none;display:inline-block">Gå vidare och öva →</a></p>
@@ -114,7 +112,7 @@
 <!-- ================= ÖVA ================= -->
 <section class="view" id="ova" aria-label="Öva" hidden>
   <h2>Öva</h2>
-  <p class="lead">Här är samma sorters uppgifter som i kunskapsbedömningen, men med nya grafer varje gång. Tryck <b>Rätta</b> för att se hur det gick och <b>Visa lösning</b> om du kör fast. Inget av det här skickas till läraren.</p>
+  <p class="lead">Här är samma sorters uppgifter som i kunskapsbedömningen, men med nya träd varje gång. Tryck <b>Rätta</b> för att se hur det gick och <b>Visa lösning</b> om du kör fast. Inget av det här skickas till läraren.</p>
   <div id="practice"></div>
 </section>
 
@@ -151,36 +149,28 @@ function showTab() {
 }
 addEventListener("hashchange", showTab);
 
-/* ================= Teori: exempelgrafen ================= */
-function makeG(pos, edges) {
-  const nodes = Object.entries(pos).map(([id, [x, y]]) => ({ id, x, y })), adj = {};
-  nodes.forEach((n) => (adj[n.id] = []));
-  edges.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
-  Object.values(adj).forEach((l) => l.sort());
-  return { nodes, edges, adj, pos: Object.fromEntries(nodes.map((n) => [n.id, n])) };
-}
-const DG = makeG({ A: [52, 148], B: [148, 66], C: [148, 232], D: [252, 40], E: [252, 148], F: [252, 256], G: [350, 82], H: [350, 214] },
-  [["A", "B"], ["A", "C"], ["B", "D"], ["B", "E"], ["C", "E"], ["C", "F"], ["D", "G"], ["E", "G"], ["E", "H"], ["F", "H"]]);
-const RUN = B.bfs(DG, "A", "H"), DIST = B.bfs(DG, "A").dist;
-$("g1").innerHTML = B.graphSVG(DG, { tag: { A: "start", H: "mål" } });
-$("g2").innerHTML = B.graphSVG(DG, { badge: DIST, cls: Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, d ? "ring" + d : ""])), tag: { A: "start" } });
-const PATH = B.pathTo(RUN.parent, "H"), PE = new Set(PATH.slice(1).map((x, i) => [PATH[i], x].sort().join("-")));
-$("g5").innerHTML = B.graphSVG(DG, { arrows: Object.fromEntries(Object.entries(RUN.parent).filter(([, p]) => p)), pathEdges: PE, badge: DIST, tag: { A: "start", H: "mål" } });
+/* ================= Teori: exempelträdet ================= */
+const DG = B.treeG({ root: "A", ch: { A: ["B", "C"], B: ["D", "E"], C: ["F"], D: ["G"], E: ["H", "I"], F: ["J"] } });
+const RUN = B.bfs(DG, "A", "H"), LV = DG.lv;
+$("g1").innerHTML = B.graphSVG(DG, { tag: { A: "rot", H: "mål" } });
+$("g2").innerHTML = B.graphSVG(DG, { badge: LV, cls: Object.fromEntries(Object.entries(LV).map(([k, d]) => [k, d ? "ring" + d : ""])) });
+const PATH = B.pathTo(RUN.parent, "H"), PE = new Set(PATH.slice(1).map((x, i) => PATH[i] + "-" + x));
+$("g5").innerHTML = B.graphSVG(DG, { pathEdges: PE, cls: Object.fromEntries(PATH.map((x) => [x, "sel"])), tag: { A: "rot", H: "mål" } });
 
 let step = 0;
 function drawPlayer() {
   const opened = RUN.order.slice(0, step), q = step ? RUN.steps[step - 1].queue : ["A"], cur = step ? RUN.order[step - 1] : null;
-  const seen = new Set(["A", ...opened, ...q]), cls = {}, badge = {}, arrows = {};
-  DG.nodes.forEach(({ id }) => { cls[id] = opened.includes(id) ? "done" : q.includes(id) ? "inq" : "undisc"; if (seen.has(id)) { badge[id] = DIST[id]; if (RUN.parent[id]) arrows[id] = RUN.parent[id]; } });
+  const seen = new Set(["A", ...opened, ...q]), cls = {}, badge = {};
+  DG.nodes.forEach(({ id }) => { cls[id] = opened.includes(id) ? "done" : q.includes(id) ? "inq" : "undisc"; if (seen.has(id)) badge[id] = LV[id]; });
   if (cur) cls[cur] += " cur";
   const done = cur === "H";
-  $("pGraph").innerHTML = B.graphSVG(DG, { cls, badge, arrows, pathEdges: done ? PE : new Set(), tag: { A: "start", H: "mål" } });
+  $("pGraph").innerHTML = B.graphSVG(DG, { cls, badge, pathEdges: done ? PE : new Set(), tag: { H: "mål" } });
   $("pQueue").innerHTML = q.length ? q.map((x) => `<span>${x}</span>`).join("") : `<span class="empty">tom</span>`;
   let msg;
-  if (!step) msg = "Start: <b>A</b> läggs i kön och markeras som upptäckt.";
+  if (!step) msg = "Start: roten <b>A</b> läggs i kön.";
   else { const s = RUN.steps[step - 1]; msg = `Steg ${step}: <b>${s.taken}</b> tas ut ur kön. `;
-    msg += done ? `Det är målet! Följ <i>Kom från</i> baklänges: H ← E ← B ← A. Vägen är <b>${PATH.join(" → ")}</b>, ${PATH.length - 1} steg.`
-      : s.added.length ? `Nya grannar: <b>${s.added.join(", ")}</b>. De markeras som upptäckta, får ${s.taken} som förälder och läggs sist i kön.` : "Alla grannar är redan upptäckta, så inget läggs in i kön."; }
+    msg += done ? `Det är målet! Gå uppåt från H: H ← E ← B ← A. Vägen är <b>${PATH.join(" → ")}</b>, ${PATH.length - 1} steg.`
+      : s.added.length ? s.added.length > 1 ? `Det är inte målet. Barnen <b>${s.added.join(", ")}</b> läggs sist i kön, från vänster till höger.` : `Det är inte målet. Barnet <b>${s.added[0]}</b> läggs sist i kön.` : `Det är inte målet, och ${s.taken} är ett löv utan barn. Inget läggs in i kön.`; }
   $("pLog").innerHTML = msg;
   $("pNo").textContent = `Steg ${step} av ${RUN.steps.length}`;
   $("pBack").disabled = !step; $("pNext").disabled = $("pAll").disabled = step === RUN.steps.length;
@@ -192,12 +182,12 @@ $("pReset").onclick = () => { step = 0; drawPlayer(); };
 drawPlayer();
 
 const CHECKS = [
-  ["Vilka är grannar till E i grafen ovan?", ["B, C, G och H", "B och C", "G och H", "A, B och C"], 0, "E har kanter till B, C, G och H."],
-  ["Vilka noder ligger två steg från A?", ["B och C", "D, E och F", "G och H", "D och G"], 1, "B och C ligger ett steg bort, och deras nya grannar D, E och F ligger två steg bort."],
-  ["Kön är C, E (C står först). C tas ut och har en ny granne: F. Hur ser kön ut nu?", ["F, E", "C, E, F", "E, F", "E"], 2, "C har tagits ut, och F ställer sig sist: E, F."],
-  ["I vilken ordning tar BFS ut noderna i exemplet?", ["A B D G E H", "A B C D E F G H", "A C F H", "A B E H"], 1, "Först A, sedan ring 1 (B, C), ring 2 (D, E, F) och ring 3 (G, H)."],
-  ["Vilken väg hittar BFS från A till H?", ["A → C → F → H", "A → C → E → H", "A → B → E → H", "A → B → D → G → H"], 2, "H upptäcktes från E, E från B och B från A."],
-  ["Varför har vägen som BFS hittar alltid minst antal steg?", ["BFS jämför alla vägar när den är klar.", "BFS väljer alltid den granne som ligger närmast målet.", "Noderna tas ut i ordning efter avstånd, så målet nås första gången via så få steg som möjligt.", "Det har den inte alltid."], 2, "Kön gör att varje ring undersöks klart innan nästa påbörjas."],
+  ["Vilka är barn till E i trädet ovan?", ["B", "H och I", "D och E", "H, I och J"], 1, "H och I hänger direkt under E. B är E:s förälder."],
+  ["Vilka noder ligger på nivå 2?", ["B och C", "D, E och F", "G, H, I och J", "D och E"], 1, "B och C är på nivå 1. Deras barn D, E och F är på nivå 2."],
+  ["Kön är C, D (C står först). C tas ut och har ett barn: F. Hur ser kön ut nu?", ["F, D", "C, D, F", "D, F", "D"], 2, "C har tagits ut, och F ställer sig sist: D, F."],
+  ["I vilken ordning tar BFS ut noderna om den söker igenom hela trädet?", ["A B D G E H I C F J", "A B C D E F G H I J", "A C F J B E I H D G", "A B C D E F"], 1, "Först roten, sedan nivå 1 (B, C), nivå 2 (D, E, F) och nivå 3 (G, H, I, J) – varje nivå från vänster till höger."],
+  ["Vilken är vägen från A till H?", ["A → C → F → H", "A → B → D → H", "A → B → E → H", "A → B → E → I → H"], 2, "H:s förälder är E, E:s förälder är B och B:s förälder är A."],
+  ["Om både F och H vore mål, vilket hittar BFS först?", ["H, eftersom det ligger längst till vänster.", "F, eftersom det ligger på en högre nivå, närmare roten.", "Det beror på slumpen.", "Båda samtidigt."], 1, "F ligger på nivå 2 och H på nivå 3. BFS tar ut hela nivå 2 innan nivå 3."],
 ];
 document.querySelectorAll("[data-check]").forEach((el) => {
   const [q, opts, right, why] = CHECKS[+el.dataset.check]; let val = null;
@@ -266,8 +256,8 @@ function renderTest() {
     box.innerHTML = `<div class="gate"><h2>Kunskapsbedömning: Bredden först</h2>
       <p>Du är kopplad som <b>${B.esc(id.nick)}</b>${id.className ? " i <b>" + B.esc(id.className) + "</b>" : ""}.</p>
       <ul><li>Bedömningen har <b>15 uppgifter</b> och tar ungefär 40 minuter.</li>
-        <li>Graferna är gjorda just för dig, så dina grannar har andra grafer.</li>
-        <li>Grannarna tas alltid i bokstavsordning, och målet testas när en nod tas ut ur kön.</li>
+        <li>Träden är gjorda just för dig, så dina grannar har andra träd.</li>
+        <li>Barnen tas alltid från vänster till höger, och målet testas när en nod tas ut ur kön.</li>
         <li>Dina svar sparas i webbläsaren medan du arbetar. Använd samma dator hela tiden.</li>
         <li>Du får inget facit under tiden. När du är klar trycker du på <b>Lämna in</b> – sedan går svaren inte att ändra.</li></ul>
       <p><button class="btn primary" type="button" id="start">Starta kunskapsbedömningen</button></p></div>`;
@@ -275,7 +265,7 @@ function renderTest() {
     return;
   }
   T.state = "running";
-  box.innerHTML = `<h2>Kunskapsbedömning: Bredden först</h2><p class="lead">Svara på alla 15 uppgifter. Grannarna tas i bokstavsordning, och målet testas när en nod tas ut ur kön.</p><div id="tasks"></div>`;
+  box.innerHTML = `<h2>Kunskapsbedömning: Bredden först</h2><p class="lead">Svara på alla 15 uppgifter. Barnen tas från vänster till höger, och målet testas när en nod tas ut ur kön.</p><div id="tasks"></div>`;
   const tasks = $("tasks");
   T.test.forEach(({ id: qid, data }, i) => {
     const q = B.Q[qid], card = document.createElement("article"); card.className = "task"; card.id = "u" + (i + 1);

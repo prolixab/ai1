@@ -204,7 +204,8 @@ const oLoad = () => { try { return JSON.parse(localStorage.getItem(OKEY)) || {};
 const oSave = (v) => { try { localStorage.setItem(OKEY, JSON.stringify(v)); } catch (e) { /* ingen lagring */ } };
 const OMANIFEST = () => ({ id: OVA, title: "Bredden först – övningar", url: location.origin + location.pathname + "#ova",
   items: B.PRACTICE.map((id, i) => ({ id, title: `${i + 1}. ${B.Q[id].title}`, kind: "exercise" })) });
-function oStatus(r) { return r.full ? "c" : r.shown ? "s" : "v"; }
+// Panelens färger: c = klar direkt (grön), s = klar efter flera försök (gul), v = fel eller tittat på lösningen (röd).
+function oStatus(r) { return r.full ? (r.clean ? "c" : "s") : "v"; }
 function reportPractice() {
   if (!window.Framsteg || !ident()) return;
   const P = oLoad(), items = {};
@@ -236,7 +237,7 @@ function renderPractice() {
       B.Q[id].view(card.querySelector(".body"), data, ans, { locked, onChange() {} });
       card.querySelector(".tools").onclick = (e) => { const t = e.target.closest("[data-t]"); if (!t) return;
         if (t.dataset.t === "check") { const g = B.Q[id].grade(data, ans);
-          if (!locked) oRecord(id, (r) => { r.tries++; r.best = Math.max(r.best, g.score); if (g.score === B.Q[id].pts) r.full = true; });
+          if (!locked) oRecord(id, (r) => { r.tries++; r.best = Math.max(r.best, g.score); if (g.score === B.Q[id].pts && !r.full) { r.full = true; r.clean = r.tries === 1 && !r.shown; } });
           draw(g); }
         if (t.dataset.t === "show") { ans = B.Q[id].solution(data); locked = true; oRecord(id, (r) => (r.shown = true)); draw(); }
         if (t.dataset.t === "new") fresh(); };

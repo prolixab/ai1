@@ -211,8 +211,11 @@ button.chip:hover{border-color:var(--accent)}
 .chip.nx{border-color:var(--current);box-shadow:0 0 0 2px color-mix(in srgb,var(--current) 40%,transparent)}
 .chip small{display:block;font:.72rem var(--mono);color:var(--muted)}
 .ds{margin-top:6px}
-.dsq{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.dsq .pipe{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border-top:3px solid var(--line);border-bottom:3px solid var(--line);flex:1;min-width:160px}
+/* Kön ritas lodrätt som en rad människor: den främsta (överst) går ut, nya ställer sig sist (nederst).
+   Röret är öppet i båda ändar – stacken bredvid är öppen bara upptill. */
+.dsq{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.dsq .pipe{display:flex;flex-direction:column;gap:4px;min-width:190px;padding:6px;border-left:3px solid var(--line);border-right:3px solid var(--line)}
+.dsq .pipe .chip{width:100%}
 .ds .end{font:700 .72rem var(--mono);color:var(--muted);white-space:nowrap}
 .dss{display:flex;align-items:flex-start;gap:12px}
 .dss .pile{display:flex;flex-direction:column;gap:4px;min-width:190px;padding:6px;border:3px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
@@ -690,7 +693,7 @@ function dsHTML(list, algo, { clickable = false, markNext = false, alpha = false
     return `<div class="ds dsa">${sorted.map((e) => chip(e, -1)).join("")}</div>`;
   }
   if (algo === "bfs") {
-    return `<div class="ds dsq"><span class="end">UT ←</span><div class="pipe">${list.map((e, i) => chip(e, i)).join("")}</div><span class="end">← IN</span></div>
+    return `<div class="ds dsq"><span class="end">↑ UT – den som väntat längst tas härnäst</span><div class="pipe">${list.map((e, i) => chip(e, i)).join("")}</div><span class="end">↑ IN – nya orter ställer sig sist</span></div>
       <p class="muted small" style="margin:.5em 0 0">En kö: nya orter ställer sig sist, och den som har väntat längst tas ut först.</p>`;
   }
   if (algo === "dfs") {

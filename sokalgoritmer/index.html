@@ -160,6 +160,17 @@ svg{overflow:visible;display:block}
 .nb:hover{background:var(--surface)}
 .nb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* minnet: värde och kom från per ort */
+.mem{margin-top:12px}
+.mem .k{font-size:11px;line-height:16px;margin-bottom:4px}
+.mem .k b{color:var(--accent)}
+.mt{width:100%;border-collapse:collapse;font:500 13px/1 var(--mono);table-layout:fixed}
+.mt th,.mt td{padding:5px 0;text-align:center;border-bottom:1px solid var(--line);transition:background-color .35s,color .35s}
+.mt tr>th:first-child{text-align:left;font:600 10.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);width:84px}
+.mt thead th{font:600 13px/1 var(--mono);color:var(--ink)}
+.mt td{color:var(--ink)}
+.mt td.new{color:var(--accent);font-weight:700}
+.mt td.path,.mt th.path{background:var(--tint);color:var(--accent);font-weight:700}
 /* karta ⇄ träd */
 .tbtn{position:absolute;right:0;top:0;z-index:2;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:4px;border:1px solid var(--ctrl);background:var(--bg);color:var(--ink);font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .tbtn:hover{background:var(--surface)}
@@ -230,7 +241,20 @@ function mapStep(el,s,A){const svg=$('svg.map',el),st=A.steps,n=st.length,exp=ne
  $$('.edge',svg).forEach(g=>g.classList.remove('tree','path'));
  if(s>0)disc.forEach(k=>{if(k==='J')return;const e=$(`.edge[data-e="${ek(k,A.par[k])}"]`,svg);e&&e.classList.add('tree');});
  if(fin)A.path.forEach((k,i)=>{if(i)$(`.edge[data-e="${ek(k,A.path[i-1])}"]`,svg).classList.add('path');});
- pulse(svg,fin?A.path.map(k=>[TW[k].x,TW[k].y]):null);tableStep(el,s,n);treeSync(el,A,s);}
+ pulse(svg,fin?A.path.map(k=>[TW[k].x,TW[k].y]):null);tableStep(el,s,n);memStep(el,A,s);treeSync(el,A,s);}
+
+/* Minnet: varje upptäckt ort sparar sitt värde (g, h eller f) och vilken ort den kom från. */
+const MO=['J','H','T','N','E','S','V'];
+function MEM(A,v){return `<div class="mem" data-mem="${v}"><div class="k">Minnet – varje upptäckt ort sparar sitt ${v} och vilken ort den kom från</div><table class="mt"><thead><tr><th>Ort</th>${MO.map(k=>`<th data-k="${k}" title="${TN[k]}">${k}</th>`).join('')}</tr></thead>
+ <tbody><tr><th>${v}</th>${MO.map(k=>`<td data-v="${k}"></td>`).join('')}</tr><tr><th>Kom från</th>${MO.map(k=>`<td data-p="${k}"></td>`).join('')}</tr></tbody></table></div>`;}
+function memStep(el,A,s){const box=$('[data-mem]',el);if(!box)return;const v=box.dataset.mem,st=A.steps,n=st.length,fin=s===n,disc=new Set(['J']),fresh=new Set(s===0?['J']:[]);
+ for(let i=0;i<s;i++)[st[i].exp,...st[i].front].forEach(k=>{if(!disc.has(k)){disc.add(k);if(i===s-1)fresh.add(k);}});
+ const val=k=>{const t=(A.tagAll||A.tag)[k]||'';return t.split('=')[1]?.trim()??'';};
+ MO.forEach(k=>{const d=disc.has(k),cv=$(`td[data-v="${k}"]`,box),cp=$(`td[data-p="${k}"]`,box),ch=$(`th[data-k="${k}"]`,box),onP=fin&&A.path.includes(k);
+  cv.textContent=d?val(k):'';cp.textContent=d?(k==='J'?'–':A.par[k]):'';
+  [cv,cp].forEach(c=>c.classList.toggle('new',fresh.has(k)&&!fin));[cv,cp,ch].forEach(c=>c.classList.toggle('path',onP));});
+ const goal=A.path[A.path.length-1];
+ $('.k',box).innerHTML=fin?`Följ <b>kom från</b> baklänges från ${TN[goal]}: ${A.path.slice().reverse().join(' ← ')} – vänd sedan på vägen`:s===0?`Minnet – varje upptäckt ort sparar sitt ${v} och vilken ort den kom från`:`Minnet efter steg ${s} – nya orter sparar sitt ${v} och vem de kom från`;}
 
 /* Karta ⇄ träd: knappen flyttar orterna från kartan till trädet som föräldrapilarna (par) bildar.
    Bara upptäckta orter och kanterna till deras föräldrar syns i trädet. Trädet växer med stegen. */
@@ -242,7 +266,7 @@ function treeLayout(A,s){const disc=['J'];for(let i=0;i<s;i++){[A.steps[i].exp,.
  disc.forEach(k=>P[k]=[x0+lx[k]*sx,52+dep[k]*sy]);return {disc,P};}
 function treeSync(el,A,s,anim=true){const svg=$('svg.map',el),btn=$('[data-tree]',el);if(!svg||!btn)return;
  if(!btn._wired){btn._wired=true;btn.onclick=()=>{svg._tree=!svg._tree;btn.setAttribute('aria-pressed',svg._tree);$('span',btn).textContent=svg._tree?'Visa som karta':'Visa som träd';treeSync(el,A,svg._step);};}
- svg._step=s;const T=svg._tree,{disc,P}=treeLayout(A,s),to={},from=svg._pos||Object.fromEntries(Object.keys(TW).map(k=>[k,[TW[k].x,TW[k].y]]));
+ svg._step=s;const T=!!svg._tree,{disc,P}=treeLayout(A,s),to={},from=svg._pos||Object.fromEntries(Object.keys(TW).map(k=>[k,[TW[k].x,TW[k].y]]));
  Object.keys(TW).forEach(k=>to[k]=T&&P[k]?P[k]:T?from[k]:[TW[k].x,TW[k].y]);
  const treeE=new Set(T?disc.filter(k=>k!=='J').map(k=>ek(k,A.par[k])):[]);
  $$('.node',svg).forEach(g=>{const k=g.dataset.n;g.classList.toggle('hid',T&&!disc.includes(k));const l=$('.lbl',g),t=$('.tag',g),p=TW[k];
@@ -495,7 +519,7 @@ const S=[
 /* 22 */{sec:4,title:'Dijkstra: välj alltid lägst g',steps:7,html:()=>`${hdr('Del D · Kostnad och heuristik','Dijkstra: välj alltid lägst g')}
  <p class="lead rise" style="--d:.15s;font-size:18px;line-height:26px;margin-top:8px;max-width:1100px"><b class="mono" style="color:var(--ink)">g</b> = km hittills. Fronten är en sorterad lista – en prioritetskö.</p>
  <div class="abs" style="left:40px;top:220px;width:560px">${mapSVG({w:560})}${TBTN}<div style="margin:6px 0 0 30px">${LEG}</div></div>
- <div class="abs" style="left:640px;top:205px;width:568px"><table class="tb wk" style="font-size:14px;line-height:19px"><thead><tr><th>#</th><th style="width:34%">Expanderar (g)</th><th>Fronten efteråt, lägst g först</th></tr></thead><tbody>${rows([['Jönköping <span class="m">(0)</span>','Huskvarna 8 · Tenhult 16 · Sävsjö 55'],['Huskvarna <span class="m">(8)</span>','Tenhult 16 · Sävsjö 55 <span class="dim">(Tenhult via H = 20, sämre)</span>'],['Tenhult <span class="m">(16)</span>','Nässjö 36 · Sävsjö 55'],['Nässjö <span class="m">(36)</span>','Sävsjö 55 · Eksjö 58 · Vetlanda 81'],['Sävsjö <span class="m">(55)</span>','Eksjö 58 · Vetlanda 81 <span class="dim">(via Sävsjö = 85, sämre)</span>'],['Eksjö <span class="m">(58)</span>','Vetlanda 81 <span class="dim">(via Eksjö = 98, sämre)</span>'],['Vetlanda <span class="m">(81)</span>','<span class="goal">Mål!</span> J → T → N → V, 81 km – billigast']])}</tbody></table><div class="stepl"></div></div>`,
+ <div class="abs" style="left:640px;top:205px;width:568px"><table class="tb wk" style="font-size:14px;line-height:19px"><thead><tr><th>#</th><th style="width:34%">Expanderar (g)</th><th>Fronten efteråt, lägst g först</th></tr></thead><tbody>${rows([['Jönköping <span class="m">(0)</span>','Huskvarna 8 · Tenhult 16 · Sävsjö 55'],['Huskvarna <span class="m">(8)</span>','Tenhult 16 · Sävsjö 55 <span class="dim">(Tenhult via H = 20, sämre)</span>'],['Tenhult <span class="m">(16)</span>','Nässjö 36 · Sävsjö 55'],['Nässjö <span class="m">(36)</span>','Sävsjö 55 · Eksjö 58 · Vetlanda 81'],['Sävsjö <span class="m">(55)</span>','Eksjö 58 · Vetlanda 81 <span class="dim">(via Sävsjö = 85, sämre)</span>'],['Eksjö <span class="m">(58)</span>','Vetlanda 81 <span class="dim">(via Eksjö = 98, sämre)</span>'],['Vetlanda <span class="m">(81)</span>','<span class="goal">Mål!</span> J → T → N → V, 81 km – billigast']])}</tbody></table><div class="stepl"></div>${MEM(DIJ,'g')}</div>`,
  step:(el,s)=>mapStep(el,s,DIJ)},
 
 /* 23 */{sec:4,title:'Vad är en heuristik?',html:()=>{const a=[50,150],b=[400,150];
@@ -508,15 +532,15 @@ const S=[
 /* 24 */{sec:4,title:'Girig sökning: välj lägst h',steps:3,html:()=>`${hdr('Del D · Kostnad och heuristik','Girig sökning: välj lägst h')}
  <p class="lead rise" style="--d:.15s;font-size:18px;line-height:26px;margin-top:8px;max-width:1100px">Gå alltid mot den ort som ser ut att ligga närmast målet.</p>
  <div class="abs" style="left:40px;top:220px;width:560px">${mapSVG({w:560})}${TBTN}<div style="margin:6px 0 0 30px">${LEG}</div></div>
- <div class="abs" style="left:640px;top:205px;width:568px"><table class="tb wk"><thead><tr><th>#</th><th style="width:34%">Expanderar (h)</th><th>Fronten efteråt, lägst h först</th></tr></thead><tbody>${rows([['Jönköping <span class="m">(60)</span>','Sävsjö 27 · Tenhult 48 · Huskvarna 56'],['Sävsjö <span class="m">(27)</span>','Vetlanda 0 · Nässjö 35 · Tenhult 48 · Huskvarna 56'],['Vetlanda <span class="m">(0)</span>','<span class="goal">Mål!</span> J → S → V = 85 km']])}</tbody></table><div class="stepl"></div>
+ <div class="abs" style="left:640px;top:205px;width:568px"><table class="tb wk"><thead><tr><th>#</th><th style="width:34%">Expanderar (h)</th><th>Fronten efteråt, lägst h först</th></tr></thead><tbody>${rows([['Jönköping <span class="m">(60)</span>','Sävsjö 27 · Tenhult 48 · Huskvarna 56'],['Sävsjö <span class="m">(27)</span>','Vetlanda 0 · Nässjö 35 · Tenhult 48 · Huskvarna 56'],['Vetlanda <span class="m">(0)</span>','<span class="goal">Mål!</span> J → S → V = 85 km']])}</tbody></table><div class="stepl"></div>${MEM(GRE,'h')}
  <div class="onfin" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px"><div class="card" style="padding:20px"><div class="k" style="color:var(--accent)">Snabb</div><p style="margin:6px 0 0;font-size:17px;line-height:25px">3 expansioner – Dijkstra behövde 7</p></div><div class="card" style="padding:20px"><div class="k">Men lurad</div><p style="margin:6px 0 0;font-size:17px;line-height:25px">85 km i stället för 81 – den bryr sig inte om g</p></div></div></div>`,
  step:(el,s)=>mapStep(el,s,GRE)},
 
 /* 25 */{sec:4,title:'A*: välj lägst f = g + h',steps:5,html:()=>`${hdr('Del D · Kostnad och heuristik','A*: välj lägst f = g + h')}
  <p class="lead rise" style="--d:.15s;font-size:18px;line-height:26px;margin-top:8px;max-width:1100px"><b class="mono" style="color:var(--ink)">g</b> = km hittills &nbsp;·&nbsp; <b class="mono" style="color:var(--ink)">h</b> = fågelväg kvar</p>
  <div class="abs" style="left:40px;top:220px;width:560px">${mapSVG({w:560})}${TBTN}<div style="margin:6px 0 0 30px">${LEG}</div></div>
- <div class="abs" style="left:640px;top:205px;width:568px"><table class="tb wk" style="font-size:14px;line-height:19px"><thead><tr><th>#</th><th style="width:30%">Expanderar (f)</th><th>Fronten efteråt: g + h = f, lägst f först</th></tr></thead><tbody>${rows([['Jönköping <span class="m">(60)</span>','Huskvarna 8+56 = 64 · Tenhult 16+48 = 64 · Sävsjö 55+27 = 82'],['Huskvarna <span class="m">(64)</span>','Tenhult 64 · Sävsjö 82 <span class="dim">(Tenhult via H: 20+48 = 68, sämre)</span>'],['Tenhult <span class="m">(64)</span>','Nässjö 36+35 = 71 · Sävsjö 82'],['Nässjö <span class="m">(71)</span>','Vetlanda 81+0 = 81 · Sävsjö 82 · Eksjö 58+30 = 88'],['Vetlanda <span class="m">(81)</span>','<span class="goal">Mål!</span> J → T → N → V, 81 km – billigast']])}</tbody></table><div class="stepl"></div>
- <div class="onfin" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px">${[['Dijkstra','7 expansioner','81 km'],['Girig','3 expansioner','85 km'],['A*','5 expansioner','81 km']].map((c,i)=>`<div class="card" style="padding:16px;${i===2?'border-color:var(--accent);background:var(--tint)':''}"><div class="k" style="${i===2?'color:var(--accent)':''}">${c[0]}</div><div class="mono" style="font-size:14px;margin-top:6px">${c[1]}<br><b>${c[2]}</b></div></div>`).join('')}</div></div>`,
+ <div class="abs" style="left:640px;top:205px;width:568px"><table class="tb wk" style="font-size:14px;line-height:19px"><thead><tr><th>#</th><th style="width:30%">Expanderar (f)</th><th>Fronten efteråt: g + h = f, lägst f först</th></tr></thead><tbody>${rows([['Jönköping <span class="m">(60)</span>','Huskvarna 8+56 = 64 · Tenhult 16+48 = 64 · Sävsjö 55+27 = 82'],['Huskvarna <span class="m">(64)</span>','Tenhult 64 · Sävsjö 82 <span class="dim">(Tenhult via H: 20+48 = 68, sämre)</span>'],['Tenhult <span class="m">(64)</span>','Nässjö 36+35 = 71 · Sävsjö 82'],['Nässjö <span class="m">(71)</span>','Vetlanda 81+0 = 81 · Sävsjö 82 · Eksjö 58+30 = 88'],['Vetlanda <span class="m">(81)</span>','<span class="goal">Mål!</span> J → T → N → V, 81 km – billigast']])}</tbody></table><div class="stepl"></div>${MEM(AST,'f')}
+ <p class="onfin mono" style="font-size:13px;line-height:20px;margin:10px 0 0">Dijkstra 7 exp. · 81 km &nbsp;·&nbsp; Girig 3 exp. · 85 km &nbsp;·&nbsp; <b class="acc">A* 5 exp. · 81 km</b></p></div>`,
  step:(el,s)=>mapStep(el,s,AST)},
 
 /* 26 */{sec:4,title:'Varför hittar A* billigaste vägen?',html:()=>{const D=[['Jönköping',60,81],['Huskvarna',56,77],['Tenhult',48,65],['Nässjö',35,45],['Eksjö',30,40],['Sävsjö',27,30]];

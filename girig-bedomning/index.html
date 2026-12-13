@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Girig sökning – kunskapsbedömning</title>
+<meta name="description" content="Teori, övningar och kunskapsbedömning om girig sökning i träd.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315171c'/><circle cx='16' cy='8' r='3.4' fill='%23fff'/><circle cx='8' cy='17' r='3.4' fill='%237ea2ff'/><circle cx='24' cy='17' r='3.4' fill='%237ea2ff'/><circle cx='16' cy='26' r='3.4' fill='%23f0ad2e'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<link rel="stylesheet" href="../shared/sok/sok.css">
+</head>
+<body>
+<header class="top wrap">
+  <a class="back" href="../moment/algoritmer/">← Algoritmer och sökning</a>
+  <h1>Girig sökning</h1>
+  <p class="lead">Läs teorin, öva med nya träd så många gånger du vill, och gör sedan kunskapsbedömningen. Den lämnas in digitalt till din lärare.</p>
+  <div class="toprow">
+    <nav class="tabs" aria-label="Delar">
+      <a href="#teori" data-tab="teori">1. Teori</a>
+      <a href="#ova" data-tab="ova">2. Öva</a>
+      <a href="#bedomning" data-tab="bedomning">3. Kunskapsbedömning</a>
+    </nav>
+    <span class="fs-slot" id="fsSlot"></span>
+  </div>
+</header>
+
+<main class="wrap">
+<section class="view" id="teori" aria-label="Teori">
+  <div class="sec">
+    <h2><span class="n">1</span>En gissning om hur långt det är kvar</h2>
+    <p>Dijkstra letar lika mycket åt alla håll. Men ofta vet man ungefär åt vilket håll målet ligger, till exempel hur långt det är fågelvägen på en karta. En sådan uppskattning kallas en <b>heuristik</b>.</p>
+    <div class="terms">
+      <div><b>h</b>En uppskattning av vad det kostar från noden ned till närmaste mål. Den står under noden.</div>
+      <div><b>h = 0</b>Ett mål har alltid h = 0 – där är man redan framme.</div>
+      <div><b>Bara en gissning</b>h kan vara fel. Den räknas inte fram av sökningen utan ges i förväg.</div>
+    </div>
+    <div data-fig='{}'></div>
+    <div class="check" data-check="0"></div>
+  </div>
+  <div class="sec">
+    <h2><span class="n">2</span>Idén: ta det som verkar närmast</h2>
+    <p>Girig bästa först-sökning tar alltid ut den nod i fronten som har <b>lägst h</b> – den som <i>ser ut</i> att ligga närmast ett mål. Den struntar helt i vad vägen hittills har kostat. Den är girig: den tar det som ser bäst ut just nu.</p>
+    <p>Fronten är en prioritetskö ordnad efter h. Vi skriver den med den nod som tas ut först till vänster.</p>
+    <div class="check" data-check="1"></div>
+  </div>
+  <div class="sec">
+    <h2><span class="n">3</span>Se girig sökning arbeta</h2>
+    <p>Här söker girig sökning från roten <b>A</b>. Det finns två mål, F och H. Talet vid en nod är dess h.</p>
+    <div class="player" id="player">
+      <div id="pGraph"></div>
+      <div class="vq" aria-label="Fronten"><span class="end">↑ TAS UT HÄRNÄST</span><div class="pipe" id="pQueue"></div><span class="end">HÖGST h</span></div>
+      <div class="log" id="pLog" aria-live="polite"></div>
+      <div class="ctrl">
+        <button class="btn" id="pBack" type="button">← Bakåt</button>
+        <button class="btn primary" id="pNext" type="button">Nästa steg →</button>
+        <button class="btn" id="pAll" type="button">Visa hela</button>
+        <button class="btn" id="pReset" type="button">Börja om</button>
+        <span class="stepno" id="pNo"></span>
+      </div>
+    </div>
+    <div class="legend"><span><i class="lg done"></i>Öppnad</span><span><i class="lg inq"></i>I fronten</span><span><i class="lg undisc"></i>Inte upptäckt</span><span><i class="lg cur"></i>Tas ut nu</span><span><i class="lg goal"></i>Mål</span></div>
+    <h3>Algoritmen</h3>
+<pre class="code"><span class="k">lägg</span> roten i fronten
+<span class="k">så länge</span> fronten inte är tom:
+    <span class="k">ta ut</span> noden med lägst h              <span class="c"># bara uppskattningen räknas</span>
+    <span class="k">om</span> noden är målet: klart!
+    <span class="k">lägg</span> barnen i fronten
+<span class="k">om</span> fronten tar slut: målet finns inte i trädet</pre>
+    <div class="check" data-check="2"></div>
+  </div>
+  <div class="sec">
+    <h2><span class="n">4</span>Snabb – men inte alltid billigast</h2>
+    <p>Girig sökning hittade F efter bara 3 noder. Dijkstra behövde 5 noder, men hittade H, som kostar 7 i stället för 9.</p>
+    <div class="terms">
+      <div><b>Ofta snabb</b>Med en bra heuristik går girig sökning nästan rakt mot ett mål och tar ut få noder.</div>
+      <div><b>Inte alltid billigast</b>Den bryr sig inte om g, så den kan välja en dyr väg som bara ser bra ut.</div>
+      <div><b>Kan luras</b>En dålig heuristik kan locka den åt fel håll.</div>
+    </div>
+    <div class="check" data-check="3"></div>
+  </div>
+  <div class="sec">
+    <h2><span class="n">5</span>Jämför</h2>
+    <div class="terms">
+      <div><b>Bredden först</b>Tar ut nivå för nivå. Bryr sig inte om kostnader.</div>
+      <div><b>Dijkstra</b>Tar lägst g. Hittar det billigaste målet.</div>
+      <div><b>Girig sökning</b>Tar lägst h. Ofta snabb, men inte alltid billigast.</div>
+    </div>
+    <div class="check" data-check="4"></div>
+  </div>
+  <div class="sec">
+    <h2><span class="n">6</span>Sammanfattning</h2>
+    <p>Girig sökning litar helt på sin gissning. Det kan gå snabbt, men det finns ingen garanti för det billigaste målet. Nästa steg, A*, kombinerar g och h.</p>
+    <div class="check" data-check="5"></div>
+  </div>
+  <p style="margin-top:18px"><a class="btn primary" href="#ova" style="text-decoration:none;display:inline-block">Gå vidare och öva →</a></p>
+</section>
+<section class="view" id="ova" aria-label="Öva" hidden></section>
+<section class="view" id="bedomning" aria-label="Kunskapsbedömning" hidden></section>
+</main>
+
+<script src="../shared/framsteg.js"></script>
+<script src="../shared/sok/sok.js"></script>
+<script src="../shared/sok/uppgifter.js"></script>
+<script>window.SOKSIDA = {"algo": "greedy", "material": "girig-bedomning", "title": "Girig sökning", "demo": {"T": {"root": "A", "ch": {"A": ["B", "C"], "B": ["D", "E"], "C": ["F", "G"], "D": ["J"], "E": ["H", "I"]}, "w": {"B": 2, "C": 5, "D": 6, "E": 2, "F": 4, "G": 7, "H": 3, "I": 6, "J": 3}, "h": {"A": 7, "B": 5, "C": 3, "D": 6, "E": 3, "F": 0, "G": 8, "H": 0, "I": 5, "J": 6}, "goals": ["F", "H"]}}, "checks": [["Vilket h har ett mål?", ["0", "1", "Samma som g", "Det beror på trädet"], 0, "I ett mål är man redan framme, så det är 0 kvar."], ["Fronten är B (h 5) och C (h 3). Vilken nod tar girig sökning ut?", ["B, eftersom den kostar minst att nå.", "C, eftersom den har lägst h.", "B, eftersom den lades in först.", "Båda."], 1, "Girig sökning tittar bara på h."], ["C tas ut och har barnen F (h 0) och G (h 8). Fronten var B 5. Hur ser fronten ut nu?", ["F 0, B 5, G 8", "B 5, F 0, G 8", "G 8, F 0, B 5", "F 0, G 8, B 5"], 0, "Fronten ordnas efter h."], ["Vilket mål hittar girig sökning i exemplet, och vad kostar det?", ["H, 7", "F, 9", "F, 4", "H, 3"], 1, "Girig sökning går mot C och F, som ser närmast ut, och vägen A → C → F kostar 5 + 4 = 9."], ["Varför hittade girig sökning inte det billigaste målet?", ["Den struntar i vad vägen hittills har kostat.", "Den går nivå för nivå.", "Heuristiken var fel räknad.", "Den tog fel barn."], 0, "Den jämför bara h, inte g."], ["Vilken algoritm hittar alltid det billigaste målet?", ["Girig sökning", "Djupet först", "Dijkstra", "Bredden först"], 2, "Dijkstra tar ut noderna i ordning efter g."]]};</script>
+<script src="../shared/sok/sida.js"></script>
+</body>
+</html>

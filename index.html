@@ -190,6 +190,15 @@ a.card:hover .px .f{fill:var(--subtle)}
 .pager .next{text-align:right;grid-column:2}
 @media (max-width:860px){.moment-hero .num{font-size:64px}.moments{padding:40px 0 64px}}
 @media (max-width:560px){.pager{grid-template-columns:1fr}.pager .next{grid-column:1}}
+.xmas{display:flex;align-items:center;gap:16px;margin:0 0 24px;padding:16px 20px;border-radius:14px;background:linear-gradient(120deg,#0f1d3a,#7a1020);color:#fff;text-decoration:none;box-shadow:var(--shadow)}
+.xmas:hover{filter:brightness(1.1)}
+.xmas-ico{font-size:34px;flex:none}
+.xmas-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.xmas-txt b{font-size:18px}
+.xmas-txt span{color:#e8e3d8;font-size:14px}
+.xmas .go{color:#fff;display:flex;align-items:center;gap:6px;font-weight:600;flex:none}
+.xmas .go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:560px){.xmas .go{display:none}}
 </style>
 </head>
 <body>
@@ -210,6 +219,11 @@ a.card:hover .px .f{fill:var(--subtle)}
   </div>
 </section>
 <main class="wrap">
+<a class="xmas rise" style="--d:.2s" href="https://courses.teed.se/jul/kalender.html?kurs=ai-1">
+  <span class="xmas-ico" aria-hidden="true">🎄</span>
+  <span class="xmas-txt"><b>Julkalendern – AI 1</b><span>Terminens sista utmaning: 24 luckor om agenter, sökning, maskininlärning och Python, med topplista för klassen.</span></span>
+  <span class="go">Öppna<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+</a>
 <div class="moments">
   <a class="moment rise" style="--d:0.25s" href="moment/historia/">
     <div class="moment-top"><div class="num">01</div><i class="px glyph" data-g="neuron" data-d="0.31"></i></div>

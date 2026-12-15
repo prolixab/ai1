@@ -35,6 +35,7 @@ Digitalt kursmaterial för **AI 1** på Teknikprogrammet vid Erik Dahlbergsgymna
 ├── girig-bedomning/    ← Girig sökning: teori, övningar och kunskapsbedömning (+ larare.html)
 ├── astar-bedomning/    ← A*: teori, övningar och kunskapsbedömning (+ larare.html)
 ├── shared/sok/         ← Gemensam motor för de fyra sidorna ovan (träd, sökning, uppgifter, sidram)
+├── sokkampen/          ← Sökkampen: frågespel live (ledare.html på tavlan, index.html för eleverna, via lärarpanelens /api/live)
 ├── spokjakten/
 │   └── index.html      ← Spökjakten (pappersspel om sökalgoritmer, att skriva ut)
 ├── bias/

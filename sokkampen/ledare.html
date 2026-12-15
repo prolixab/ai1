@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sökkampen – tavlan</title>
+<meta name="description" content="Frågespel om bredden först, djupet först och Dijkstra. Läraren visar tavlan, eleverna svarar i mobilen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233a1f7a'/><circle cx='14' cy='14' r='7' fill='none' stroke='%237cf0c5' stroke-width='3.5'/><path d='M19 19l7 7' stroke='%23ffd23f' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="kampen.css">
+<style>
+.bar{display:flex;align-items:center;gap:14px;padding:14px 28px}
+.bar .logo{font-size:1.5rem}
+.bar .sp{flex:1}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.95rem}
+.chip b{font-size:1.15rem;letter-spacing:.06em}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#fff;display:grid;place-items:center;font-size:1.2rem}
+main{padding:10px 28px 40px;max-width:1280px;margin:0 auto}
+.screen{min-height:calc(100vh - 140px);display:flex;flex-direction:column}
+
+/* Inställningar */
+.setup{max-width:720px;margin:4vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px}
+.setup h1{font-size:2.4rem;margin-bottom:6px}
+.setup label.f{display:block;margin:18px 0 6px}
+.setup input[type=text]{width:100%;font:800 1.4rem ui-monospace,Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:rgba(124,240,197,.12)}
+.opt input{accent-color:var(--accent);width:18px;height:18px}
+.err{color:#ffb4a8;min-height:1.4em;margin:10px 0 0}
+.setup .row{display:flex;gap:12px;align-items:center;margin-top:22px;flex-wrap:wrap}
+
+/* Lobbyn */
+.lobby{align-items:center;text-align:center}
+.join{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:2vh}
+.join .how{background:#fff;color:var(--bg1);border-radius:22px;padding:18px 30px;text-align:left}
+.join .how small{display:block;font-size:1rem;color:#5b4f87}
+.join .how .url{font-size:1.6rem;font-weight:900}
+.join .pin{background:#fff;color:var(--bg1);border-radius:22px;padding:14px 30px}
+.join .pin small{display:block;font-size:1rem;color:#5b4f87}
+.join .pin b{font-size:4.2rem;letter-spacing:.08em;line-height:1}
+.crowd{display:flex;flex-wrap:wrap;gap:18px 22px;justify-content:center;margin:4vh auto 2vh;max-width:1100px}
+.pl{display:flex;flex-direction:column;align-items:center;gap:4px;width:92px}
+.pl .ava{width:70px;height:70px}
+.pl span{font-size:.92rem;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{font-size:1.3rem;margin-top:auto}
+.count b{font-size:2.2rem;color:var(--accent)}
+.empty{opacity:.7;margin-top:4vh}
+.empty .sokis{width:140px;animation:wob 3s ease-in-out infinite}
+
+/* Fråga */
+.qtop{display:flex;align-items:center;gap:18px}
+.qnum{font-size:1rem;color:var(--muted)}
+.qtext{font-size:clamp(1.6rem,3vw,2.5rem);text-align:center;margin:2vh auto;max-width:1100px;background:#fff;color:var(--bg1);border-radius:18px;padding:18px 26px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.mid{display:flex;align-items:center;justify-content:center;gap:40px;flex:1;min-height:200px}
+.timer{position:relative;width:130px;height:130px;flex:none}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .bgc{stroke:rgba(255,255,255,.15)}
+.timer .fgc{stroke:var(--accent);transition:stroke .3s}
+.timer.low .fgc{stroke:var(--bad)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem}
+.timer.low b{animation:pop .5s infinite alternate}
+.answered{text-align:center;font-size:1.1rem}
+.answered b{display:block;font-size:3rem;color:var(--accent)}
+.figbox{flex:1;max-width:560px}
+.ready{text-align:center}
+.ready b{display:block;font-size:6rem;color:var(--gold);line-height:1}
+.screen .answers{margin-top:auto}
+
+/* Svaret */
+.bars{display:flex;gap:22px;align-items:flex-end;justify-content:center;height:170px;margin-bottom:16px}
+.bars .b{width:90px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bars .col{width:100%;border-radius:12px 12px 4px 4px;min-height:8px;transition:height .8s cubic-bezier(.2,1.2,.4,1);display:grid;place-items:end center;padding-bottom:6px}
+.bars .col .ico{width:28px;height:28px;color:#fff}
+.bars .n{font-size:1.6rem;font-weight:900}
+.bars .b.ok .n::after{content:" ✓";color:var(--ok)}
+.next{display:flex;justify-content:flex-end;margin-top:18px;gap:12px}
+
+/* Topplista */
+.board{max-width:900px;width:100%;margin:2vh auto 0;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:16px;background:#fff;color:var(--bg1);border-radius:16px;padding:10px 20px;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:slide .5s cubic-bezier(.2,1.2,.4,1) both}
+.row .rk{font-size:1.6rem;font-weight:900;width:42px;text-align:center}
+.row .ava{width:54px;height:54px}
+.row .nm{font-size:1.4rem;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .gain{color:#1f9d63;font-weight:800}
+.row .fire{font-size:1.1rem}
+.row .sc{font-size:1.6rem;font-weight:900;min-width:110px;text-align:right}
+.row.first{background:var(--gold)}
+@keyframes slide{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.bh{display:flex;align-items:center;gap:20px;justify-content:center}
+.bh .sokis{width:90px;animation:wob 2.4s ease-in-out infinite}
+.bh h2{font-size:2.6rem}
+
+/* Prispallen */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin-top:auto;padding-top:20px}
+.step{width:220px;display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(40px);transition:opacity .6s,transform .6s cubic-bezier(.2,1.4,.4,1)}
+.step.on{opacity:1;transform:none}
+.step .ava{width:120px;height:120px}
+.step .nm{font-size:1.5rem;font-weight:900;margin-top:4px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step .sc{color:var(--muted)}
+.step .blk{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:10px;font-size:3.4rem;font-weight:900;margin-top:10px;color:var(--bg1)}
+.step.p1 .blk{height:240px;background:var(--gold)}
+.step.p2 .blk{height:170px;background:#dfe3ee}
+.step.p3 .blk{height:120px;background:#e9a46a}
+.rest{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:18px;color:var(--muted);font-size:1rem}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="logo">Sök<b>kampen</b></div>
+  <span class="chip hidden" id="pinChip">PIN <b id="pinTop"></b></span>
+  <span class="chip hidden" id="qChip"></span>
+  <span class="sp"></span>
+  <button class="ib" id="mute" type="button" title="Ljud av/på" aria-label="Ljud av/på">♪</button>
+  <button class="ib" id="fs" type="button" title="Helskärm" aria-label="Helskärm">⛶</button>
+</div>
+<main id="app"></main>
+
+<script src="../shared/framsteg.js"></script>
+<script src="kampen.js"></script>
+<script src="fragor.js"></script>
+<script>
+"use strict";
+const K = KAMPEN, $ = (id) => document.getElementById(id), app = $("app");
+const SKEY = "sokkampen-ledare";
+let S = null;              // { pin, host, qs: [{text, options, correct, time, fig, topic}] }
+let pub = null, players = [], answered = 0;
+let view = "";             // setup | lobby | question | reveal | board | end
+let revealSent = false, lastV = 0, lastPlayers = 0, timerRAF = 0, lastTick = -1, pollT = 0;
+
+/* ---------- Ljud- och helskärmsknappar ---------- */
+$("mute").onclick = () => { K.Sound.muted = !K.Sound.muted; $("mute").textContent = K.Sound.muted ? "🔇" : "♪"; if (!K.Sound.muted) music(); };
+$("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+function music() {
+  if (view === "lobby") K.Sound.play("lobby");
+  else if (view === "question" && pub && K.serverNow() >= pub.start) K.Sound.play("think");
+  else if (view === "board") K.Sound.play("board");
+}
+
+/* ---------- Hjälpare ---------- */
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function primary(fn) { primaryFn = fn; }
+let primaryFn = null;
+document.addEventListener("keydown", (e) => {
+  if ((e.key === " " || e.key === "Enter" || e.key === "ArrowRight") && primaryFn && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); primaryFn(); }
+});
+function topChips() {
+  $("pinChip").classList.toggle("hidden", !S);
+  if (S) $("pinTop").textContent = S.pin;
+  $("qChip").classList.toggle("hidden", !pub || pub.q < 0 || pub.phase === "end");
+  if (pub && pub.q >= 0) $("qChip").textContent = `Fråga ${pub.q + 1} av ${pub.total}`;
+}
+const joinUrl = () => (location.host + location.pathname.replace(/ledare\.html$/, "")).replace(/\/$/, "");
+
+/* ---------- Inställningar ---------- */
+function renderSetup() {
+  view = "setup"; K.Sound.stop(); primary(null); topChips();
+  const id = window.Framsteg && Framsteg.identity();
+  let saved = ""; try { saved = localStorage.getItem("sokkampen-klass") || ""; } catch (e) {}
+  const code = saved || (id && id.classCode) || "";
+  const counts = { bfs: 0, dfs: 0, dijkstra: 0 };
+  FRAGOR.forEach((q) => counts[q.topic]++);
+  app.innerHTML = `<section class="setup pop">
+    <h1>Starta en kamp</h1>
+    <p class="muted">Frågor om sökalgoritmer. Du visar den här sidan på tavlan, och eleverna svarar i mobilen på <b>${K.esc(joinUrl())}</b>. Bara elever som är kopplade till klassen kan vara med.</p>
+    <label class="f" for="code">Klasskod (från lärarpanelen)</label>
+    <input type="text" id="code" maxlength="12" autocomplete="off" value="${K.esc(code)}">
+    <label class="f">Ämnen</label>
+    <div class="opts">${Object.entries(FRAGOR_AMNEN).map(([k, n]) => `<label class="opt"><input type="checkbox" name="t" value="${k}" checked> ${n} <span class="muted">(${counts[k]})</span></label>`).join("")}</div>
+    <label class="f">Antal frågor</label>
+    <div class="opts">${[["8", "8"], ["12", "12"], ["all", "Alla"]].map(([v, n], i) => `<label class="opt"><input type="radio" name="n" value="${v}"${i === 1 ? " checked" : ""}> ${n}</label>`).join("")}</div>
+    <label class="f">Övrigt</label>
+    <div class="opts"><label class="opt"><input type="checkbox" id="mix"> Blanda ordningen</label><label class="opt"><input type="checkbox" id="slow"> Längre tid (+50 %)</label></div>
+    <p class="err" id="err"></p>
+    <div class="row"><button class="btn go" id="create" type="button">Skapa spel →</button></div>
+  </section>`;
+  $("create").onclick = create;
+}
+async function create() {
+  K.Sound.unlock();
+  const code = $("code").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const topics = [...document.querySelectorAll("input[name=t]:checked")].map((i) => i.value);
+  const n = document.querySelector("input[name=n]:checked").value;
+  if (code.length < 3) return ($("err").textContent = "Skriv klassens kod. Du skapar den i lärarpanelen.");
+  if (!topics.length) return ($("err").textContent = "Välj minst ett ämne.");
+  let pool = FRAGOR.map((q, i) => ({ ...q, i })).filter((q) => topics.includes(q.topic));
+  if (n !== "all" && pool.length > +n) pool = shuffle(pool).slice(0, +n).sort((a, b) => a.i - b.i);
+  if ($("mix").checked) pool = shuffle(pool);
+  const slow = $("slow").checked ? 1.5 : 1;
+  const qs = pool.map((q) => {
+    const order = shuffle(q.options.map((_, i) => i));
+    return { topic: q.topic, text: q.text, fig: q.fig, options: order.map((i) => q.options[i]), correct: order.indexOf(0), time: Math.round(q.time * slow) };
+  });
+  $("create").disabled = true; $("err").textContent = "";
+  const r = await K.post({ op: "create", classCode: code, title: "Sökkampen", questions: qs.map(({ text, options, correct, time }) => ({ text, options, correct, time })) }).catch(() => ({ error: "offline" }));
+  $("create").disabled = false;
+  if (r.error) return ($("err").textContent = r.error === "no-class" ? "Den klasskoden finns inte. Kolla koden i lärarpanelen." : "Kunde inte nå servern. Försök igen.");
+  try { localStorage.setItem("sokkampen-klass", code); } catch (e) {}
+  S = { pin: r.pin, host: r.host, qs };
+  try { sessionStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+  pub = null; lastV = 0;
+  poll();
+}
+
+/* ---------- Polla servern ---------- */
+async function poll() {
+  clearTimeout(pollT);
+  if (!S) return;
+  const r = await K.get({ pin: S.pin, host: S.host }).catch(() => ({ error: "offline" }));
+  if (r.error === "no-game") { S = null; try { sessionStorage.removeItem(SKEY); } catch (e) {} return renderSetup(); }
+  if (!r.error) {
+    players = r.players; answered = r.answered;
+    const changed = !pub || r.pub.v !== lastV;
+    pub = r.pub; lastV = pub.v;
+    if (changed) onPhase();
+    else update();
+  }
+  pollT = setTimeout(poll, pub && pub.phase === "question" ? 800 : 1500);
+}
+function onPhase() {
+  topChips();
+  if (pub.phase === "lobby") return renderLobby();
+  if (pub.phase === "question") { revealSent = false; return renderQuestion(); }
+  if (pub.phase === "reveal") return view === "board" ? renderBoard() : renderReveal();
+  if (pub.phase === "end") return renderEnd();
+}
+function update() {
+  if (view === "lobby") renderLobbyPlayers();
+  if (view === "question") { const a = $("ansN"); if (a) a.textContent = answered; maybeReveal(); }
+}
+async function host(action) {
+  primary(null);
+  document.querySelectorAll(".next .btn").forEach((b) => (b.disabled = true));
+  const r = await K.post({ op: "host", pin: S.pin, host: S.host, action }).catch(() => ({ error: "offline" }));
+  if (r.pub) { pub = r.pub; lastV = pub.v; onPhase(); }
+  else document.querySelectorAll(".next .btn").forEach((b) => (b.disabled = false));
+}
+
+/* ---------- Lobbyn ---------- */
+function renderLobby() {
+  view = "lobby"; K.Sound.play("lobby");
+  app.innerHTML = `<section class="screen lobby">
+    <div class="join pop">
+      <div class="how"><small>Gå till</small><div class="url">${K.esc(joinUrl())}</div><small>Koppla dig till klassen om du inte redan är kopplad.</small></div>
+      <div class="pin"><small>Spel-PIN</small><b>${S.pin}</b></div>
+    </div>
+    <div class="crowd" id="crowd"></div>
+    <div class="count"><b id="nP">0</b> med i kampen</div>
+    <div class="next"><button class="btn ghost" id="quit" type="button">Avbryt</button><button class="btn go" id="start" type="button">Starta →</button></div>
+  </section>`;
+  lastPlayers = 0;
+  renderLobbyPlayers();
+  $("start").onclick = () => host("next");
+  $("quit").onclick = quit;
+  primary(() => host("next"));
+}
+function renderLobbyPlayers() {
+  const c = $("crowd"); if (!c) return;
+  if (!players.length) c.innerHTML = `<div class="empty">${K.SOKIS}<p>Väntar på de första spelarna …</p></div>`;
+  else {
+    const have = new Set([...c.querySelectorAll(".pl")].map((e) => e.dataset.k));
+    if (!have.size) c.innerHTML = "";
+    players.forEach((p, i) => {
+      if (have.has(p.key)) return;
+      const d = document.createElement("div");
+      d.className = "pl pop"; d.dataset.k = p.key;
+      d.innerHTML = `<div class="bob" style="animation-delay:${(i % 7) * -0.23}s">${K.avatar(p.nick)}</div><span>${K.esc(p.nick)}</span>`;
+      c.appendChild(d);
+    });
+  }
+  if (players.length > lastPlayers) K.Sound.sfx("join");
+  lastPlayers = players.length;
+  $("nP").textContent = players.length;
+}
+function quit() {
+  if (!confirm("Avsluta spelet?")) return;
+  S = null; pub = null; try { sessionStorage.removeItem(SKEY); } catch (e) {}
+  clearTimeout(pollT); renderSetup();
+}
+
+/* ---------- Frågan ---------- */
+function renderQuestion() {
+  view = "question"; K.Sound.stop();
+  const q = S.qs[pub.q];
+  app.innerHTML = `<section class="screen">
+    <div class="qtext pop">${K.esc(q.text)}</div>
+    <div class="mid">
+      <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke-width="10" class="bgc"/><circle cx="50" cy="50" r="44" fill="none" stroke-width="10" class="fgc" id="arc" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="tnum"></b></div>
+      ${q.fig ? `<div class="figbox pop">${K.tree(q.fig)}</div>` : `<div class="figbox" style="text-align:center">${K.SOKIS.replace('class="sokis"', 'class="sokis bob" style="width:170px"')}</div>`}
+      <div class="answered"><b id="ansN">${answered}</b>svar</div>
+    </div>
+    <div class="ready hidden" id="ready"><b id="rnum"></b>Läs frågan …</div>
+    <div class="answers" id="answers">${q.options.map((o, i) => `<div class="ans c${i}" style="opacity:0">${K.icon(i)}<span>${K.esc(o)}</span></div>`).join("")}</div>
+    <div class="next"><button class="btn ghost" id="skip" type="button">Visa svaret nu</button></div>
+  </section>`;
+  $("skip").onclick = () => { revealSent = true; host("reveal"); };
+  primary(null);
+  lastTick = -1;
+  cancelAnimationFrame(timerRAF);
+  let started = false;
+  const frame = () => {
+    if (view !== "question") return;
+    const now = K.serverNow();
+    const tl = $("tnum"), arc = $("arc"), box = $("timer");
+    if (now < pub.start) {
+      tl.textContent = q.time;
+      $("ready").classList.remove("hidden"); $("rnum").textContent = Math.ceil((pub.start - now) / 1000);
+      $("answers").style.visibility = "hidden";
+    } else {
+      if (!started) {
+        started = true; $("ready").classList.add("hidden"); $("answers").style.visibility = "";
+        document.querySelectorAll("#answers .ans").forEach((a, i) => { a.style.opacity = ""; a.classList.add("pop"); a.style.animationDelay = i * 0.08 + "s"; });
+        K.Sound.play("think"); primary(() => { revealSent = true; host("reveal"); });
+      }
+      const left = Math.max(0, pub.end - now), sec = Math.ceil(left / 1000);
+      tl.textContent = sec;
+      arc.style.strokeDashoffset = 276.5 * (1 - left / (pub.end - pub.start));
+      box.classList.toggle("low", sec <= 5);
+      if (sec !== lastTick && sec <= 5 && sec > 0) K.Sound.sfx("tick", true);
+      lastTick = sec;
+      maybeReveal();
+    }
+    timerRAF = requestAnimationFrame(frame);
+  };
+  frame();
+}
+function maybeReveal() {
+  if (revealSent || view !== "question" || !pub || pub.phase !== "question") return;
+  const now = K.serverNow();
+  if (now < pub.start) return;
+  if (now > pub.end + 600 || (players.length > 0 && answered >= players.length)) {
+    revealSent = true;
+    host("reveal");
+  }
+}
+
+/* ---------- Svaret ---------- */
+function renderReveal() {
+  view = "reveal"; K.Sound.stop(); cancelAnimationFrame(timerRAF);
+  K.Sound.sfx("gong"); setTimeout(() => K.Sound.sfx("reveal"), 350);
+  const q = S.qs[pub.q], counts = pub.counts || [], max = Math.max(1, ...counts);
+  const nRight = (pub.board || []).filter((r) => r.correct).length, nAll = (pub.board || []).length;
+  app.innerHTML = `<section class="screen">
+    <div class="qtext">${K.esc(q.text)}</div>
+    <div class="mid">
+      ${q.fig ? `<div class="figbox">${K.tree(q.fig)}</div>` : ""}
+      <div class="bars">${q.options.map((_, i) => `<div class="b${i === pub.correct ? " ok" : ""}"><div class="n">${counts[i] || 0}</div><div class="col" style="height:8px;background:var(--a${i})" data-h="${Math.round(((counts[i] || 0) / max) * 110) + 8}">${K.icon(i)}</div></div>`).join("")}</div>
+      <div class="answered"><b>${nRight}/${nAll}</b>rätt</div>
+    </div>
+    <div class="answers">${q.options.map((o, i) => `<div class="ans c${i}${i === pub.correct ? "" : " dim"}">${K.icon(i)}<span>${K.esc(o)}</span>${i === pub.correct ? '<span class="tick">✓</span>' : ""}</div>`).join("")}</div>
+    <div class="next"><button class="btn go" id="toBoard" type="button">Topplistan →</button></div>
+  </section>`;
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".bars .col").forEach((c) => (c.style.height = c.dataset.h + "px")), 60));
+  $("toBoard").onclick = renderBoard;
+  primary(renderBoard);
+}
+
+/* ---------- Topplistan ---------- */
+function renderBoard() {
+  view = "board"; K.Sound.play("board");
+  const last = pub.q + 1 >= pub.total;
+  const rows = (pub.board || []).slice(0, 5);
+  app.innerHTML = `<section class="screen">
+    <div class="bh">${K.SOKIS}<h2>Topplistan</h2></div>
+    <div class="board">${rows.length ? rows.map((r, i) => `<div class="row${r.rank === 1 ? " first" : ""}" style="animation-delay:${(rows.length - i) * 0.15}s">
+        <span class="rk">${r.rank}</span>${K.avatar(r.nick, { crown: r.rank === 1 })}<span class="nm">${K.esc(r.nick)}</span>
+        ${r.streak >= 2 ? `<span class="fire" title="${r.streak} rätt i rad">🔥${r.streak}</span>` : ""}
+        ${r.gained ? `<span class="gain">+${r.gained}</span>` : ""}<span class="sc" data-to="${r.score}" data-from="${r.score - r.gained}">${r.score - r.gained}</span></div>`).join("") : `<p class="muted" style="text-align:center">Ingen har gått med än.</p>`}</div>
+    <div class="next"><button class="btn go" id="nextQ" type="button">${last ? "Till prispallen 🏆" : "Nästa fråga →"}</button></div>
+  </section>`;
+  // räkna upp poängen
+  const t0 = performance.now();
+  const els = [...document.querySelectorAll(".row .sc")];
+  const step = (t) => {
+    const k = Math.min(1, (t - t0 - 600) / 900);
+    if (k > 0) els.forEach((e) => (e.textContent = Math.round(+e.dataset.from + (e.dataset.to - e.dataset.from) * k)));
+    if (k < 1 && view === "board") requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  $("nextQ").onclick = () => host(last ? "end" : "next");
+  primary(() => host(last ? "end" : "next"));
+}
+
+/* ---------- Prispallen ---------- */
+function renderEnd() {
+  view = "end"; K.Sound.stop(); cancelAnimationFrame(timerRAF); topChips();
+  const b = pub.board || [];
+  const top = [b[0], b[1], b[2]];
+  const step = (r, p) => r ? `<div class="step p${p}" id="p${p}"><div class="bob">${K.avatar(r.nick, { crown: p === 1 })}</div><div class="nm">${K.esc(r.nick)}</div><div class="sc">${r.score} poäng</div><div class="blk">${r.rank}</div></div>` : "";
+  app.innerHTML = `<section class="screen">
+    <div class="bh"><h2>Vinnarna!</h2></div>
+    <div class="podium">${step(top[1], 2)}${step(top[0], 1)}${step(top[2], 3)}</div>
+    <div class="rest">${b.slice(3, 30).map((r) => `<span>${r.rank}. ${K.esc(r.nick)} – ${r.score}</span>`).join("")}</div>
+    <div class="next"><button class="btn ghost" id="again" type="button">Ny kamp</button></div>
+  </section>`;
+  K.Sound.sfx("drumroll", 2.2);
+  setTimeout(() => $("p3")?.classList.add("on"), 900);
+  setTimeout(() => $("p2")?.classList.add("on"), 1700);
+  setTimeout(() => { $("p1")?.classList.add("on"); K.Sound.sfx("fanfare"); K.confetti(document.body, 160); }, 2500);
+  $("again").onclick = () => { S = null; pub = null; try { sessionStorage.removeItem(SKEY); } catch (e) {} clearTimeout(pollT); renderSetup(); };
+  primary(null);
+}
+
+/* ---------- Start ---------- */
+try { S = JSON.parse(sessionStorage.getItem(SKEY) || "null"); } catch (e) { S = null; }
+if (S) { app.innerHTML = `<p class="muted" style="text-align:center;margin-top:20vh">Hämtar spelet …</p>`; poll(); }
+else renderSetup();
+document.addEventListener("click", () => K.Sound.unlock(), { once: true });
+</script>
+</body>
+</html>

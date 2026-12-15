@@ -1,0 +1,56 @@
+/* Sökkampen – ett färgstarkt frågespel för tavlan och mobilen.
+   Mörkt lila bakgrund med prickar, fyra svarsfärger med egna symboler, runda gubbar. */
+:root{--bg1:#1d1147;--bg2:#3a1f7a;--ink:#fff;--muted:#cfc6f2;--card:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);
+  --a0:#e8503f;--a1:#2f7ff0;--a2:#f0a417;--a3:#1f9d63;--ok:#22c55e;--bad:#ef4444;--gold:#ffd23f;--accent:#7cf0c5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 20% 0%,var(--bg2),var(--bg1) 70%) fixed;color:var(--ink);
+  font:600 17px/1.4 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.6px);background-size:28px 28px;pointer-events:none;z-index:0}
+main,.bar{position:relative;z-index:1}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:14px;padding:14px 26px;font-weight:800;font-size:1.05rem;background:#fff;color:var(--bg1);box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn.go{background:var(--accent);color:#0b2b22}
+.btn.ghost{background:transparent;color:#fff;box-shadow:none;border:2px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.ico{width:1.4em;height:1.4em;flex:none}
+.ava{width:64px;height:64px;display:block;overflow:visible}
+.muted{color:var(--muted)}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.logo{font-weight:900;letter-spacing:-.02em}
+.logo b{color:var(--accent)}
+.hidden{display:none!important}
+
+/* Svarsrutor */
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ans{display:flex;align-items:center;gap:14px;border:0;border-radius:16px;padding:18px 20px;color:#fff;font-weight:800;font-size:1.25rem;text-align:left;
+  box-shadow:0 6px 0 rgba(0,0,0,.3);min-height:84px;transition:opacity .3s,transform .3s}
+.ans .ico{width:36px;height:36px}
+.ans.c0{background:var(--a0)}.ans.c1{background:var(--a1)}.ans.c2{background:var(--a2)}.ans.c3{background:var(--a3)}
+.ans.dim{opacity:.25;transform:scale(.97)}
+.ans .tick{margin-left:auto;font-size:1.6rem}
+
+/* Träd */
+.tree{width:100%;height:auto;max-height:42vh}
+.tree .te{stroke:rgba(255,255,255,.55);stroke-width:3}
+.tree .tn{fill:#2b1c63;stroke:#fff;stroke-width:3}
+.tree .tg{fill:none;stroke:var(--gold);stroke-width:3}
+.tree .tl{fill:#fff;font:800 20px system-ui,sans-serif;text-anchor:middle}
+.tree .twb{fill:var(--bg1);stroke:rgba(255,255,255,.35)}
+.tree .tw{fill:var(--gold);font:800 15px ui-monospace,Consolas,monospace;text-anchor:middle}
+
+/* Gubbar som studsar */
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 1.6s ease-in-out infinite}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.5,1) both}
+
+/* Konfetti */
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+
+@media (prefers-reduced-motion:reduce){.bob,.pop,.confetti i{animation:none!important}}

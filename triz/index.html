@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TRIZ workbench</title>
-<meta name="description" content="Learn TRIZ, the theory of inventive problem solving, and use it: state a contradiction, get the recommended inventive principles from Altshuller's matrix, and collect and classify ideas.">
+<title>TRIZ-verkstaden</title>
+<meta name="description" content="Lär dig TRIZ, teorin för uppfinningsrik problemlösning, och använd den: formulera en motsägelse, få uppfinningsprinciper från Altshullers matris och samla och klassificera idéer.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231a1a17'/><path d='M7 22l9-13 9 13' fill='none' stroke='%23f2a03d' stroke-width='3' stroke-linejoin='round'/><circle cx='16' cy='9' r='3' fill='%23fff'/></svg>">
 <style>
 /* An inventor's notebook: warm paper, dark ink, one orange marker for ideas.
@@ -127,6 +127,7 @@ button.chip:hover{border-color:var(--acc)}
 .rec .prompt{font-weight:650;color:var(--acc);margin:6px 0}
 .add{display:flex;gap:8px;margin-top:8px}
 .add textarea{min-height:44px}
+.add .btn{white-space:nowrap;align-self:flex-start}
 .sep{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sep .card{padding:14px}
 .sep .card.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
@@ -182,11 +183,11 @@ dialog::backdrop{background:rgba(20,18,12,.45)}
 <body>
 <header>
   <div class="wrap hrow">
-    <div class="brand"><i><svg viewBox="0 0 32 32"><path d="M5 24l11-16 11 16" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-linejoin="round"/><circle cx="16" cy="8" r="3.4" fill="var(--ink)"/></svg></i>TRIZ workbench</div>
-    <nav aria-label="Sections">
-      <a href="#learn">Learn</a><a href="#solve">Solve</a><a href="#ideas">Ideas</a><a href="#principles">40 principles</a>
+    <div class="brand"><i><svg viewBox="0 0 32 32"><path d="M5 24l11-16 11 16" fill="none" stroke="var(--acc)" stroke-width="3.2" stroke-linejoin="round"/><circle cx="16" cy="8" r="3.4" fill="var(--ink)"/></svg></i>TRIZ-verkstaden</div>
+    <nav aria-label="Avsnitt">
+      <a href="#learn">Lär dig</a><a href="#solve">Lös</a><a href="#ideas">Idéer</a><a href="#principles">40 principer</a>
     </nav>
-    <button class="theme" id="theme" type="button" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    <button class="theme" id="theme" type="button" aria-label="Byt mellan ljust och mörkt"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   </div>
 </header>
 
@@ -195,72 +196,72 @@ dialog::backdrop{background:rgba(20,18,12,.45)}
 <section class="view" id="learn" hidden>
   <div class="hero">
     <div>
-      <span class="tag">Theory of inventive problem solving</span>
-      <h1>Stop compromising. Resolve the contradiction.</h1>
-      <p class="lead">TRIZ comes from Genrich Altshuller, who from 1946 studied tens of thousands of patents. He found that inventions in completely different fields solve the same few kinds of problems with the same few tricks. Learn the tricks, and you can reuse them on your own problem.</p>
-      <p><a class="btn pri" href="#solve" style="text-decoration:none">Solve a problem →</a> <a class="btn" href="#principles" style="text-decoration:none">Browse the 40 principles</a></p>
+      <span class="tag">Teorin för uppfinningsrik problemlösning</span>
+      <h1>Sluta kompromissa. Lös motsägelsen.</h1>
+      <p class="lead">TRIZ kommer från Genrich Altshuller, som från 1946 studerade tiotusentals patent. Han såg att uppfinningar inom helt olika områden löser samma sorts problem med samma få knep. Lär dig knepen, så kan du använda dem på ditt eget problem.</p>
+      <p><a class="btn pri" href="#solve" style="text-decoration:none">Lös ett problem →</a> <a class="btn" href="#principles" style="text-decoration:none">Bläddra bland de 40 principerna</a></p>
     </div>
     <div class="card">
-      <svg class="seesaw" viewBox="0 0 400 210" role="img" aria-label="A see-saw: when one side goes up, the other goes down">
+      <svg class="seesaw" viewBox="0 0 400 210" role="img" aria-label="En gungbräda: när ena sidan går upp går den andra ned">
         <polygon points="200,124 178,170 222,170" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/>
         <g class="beam" id="beam">
           <rect x="40" y="114" width="320" height="12" rx="6" fill="var(--ink)"/>
-          <g id="sideA"><rect x="48" y="70" width="104" height="40" rx="10" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/><text x="100" y="96" text-anchor="middle" font-weight="700" font-size="16" fill="var(--blue)" id="labA">Strength</text></g>
-          <g id="sideB"><rect x="248" y="70" width="104" height="40" rx="10" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/><text x="300" y="96" text-anchor="middle" font-weight="700" font-size="16" fill="var(--acc)" id="labB">Weight</text></g>
+          <g id="sideA"><rect x="48" y="70" width="104" height="40" rx="10" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/><text x="100" y="96" text-anchor="middle" font-weight="700" font-size="16" fill="var(--blue)" id="labA">Styrka</text></g>
+          <g id="sideB"><rect x="248" y="70" width="104" height="40" rx="10" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/><text x="300" y="96" text-anchor="middle" font-weight="700" font-size="16" fill="var(--acc)" id="labB">Vikt</text></g>
         </g>
-        <text x="200" y="198" text-anchor="middle" font-size="14" fill="var(--muted)" id="seeCap">Make it stronger and it gets heavier</text>
+        <text x="200" y="198" text-anchor="middle" font-size="14" fill="var(--muted)" id="seeCap">Gör den starkare så blir den tyngre</text>
       </svg>
-      <div class="ctrl"><span class="muted" style="font-size:.9rem">Compromise</span><input type="range" id="see" min="-1" max="1" step="0.05" value="0" aria-label="Move the trade-off"><button class="btn sm acc" id="breakIt" type="button">Use TRIZ</button></div>
+      <div class="ctrl"><span class="muted" style="font-size:.9rem">Kompromiss</span><input type="range" id="see" min="-1" max="1" step="0.05" value="0" aria-label="Flytta avvägningen"><button class="btn sm acc" id="breakIt" type="button">Använd TRIZ</button></div>
     </div>
   </div>
 
   <div class="step"><div class="n">01</div><div>
-    <h2>A good problem hides a contradiction</h2>
-    <p>Most engineers solve a problem by trading one thing for another: a bit stronger but a bit heavier. TRIZ calls that a compromise. An <b>inventive</b> solution removes the trade-off, so both get better. To get there, first say exactly what the contradiction is.</p>
+    <h2>Ett bra problem döljer en motsägelse</h2>
+    <p>Oftast löser man ett problem genom att byta en sak mot en annan: lite starkare men lite tyngre. TRIZ kallar det en kompromiss. En <b>uppfinningsrik</b> lösning tar bort avvägningen, så att båda blir bättre. För att komma dit måste du först säga exakt vad motsägelsen är.</p>
     <div class="two">
-      <div class="card"><span class="tag">Technical contradiction</span><h3>Improving A makes B worse</h3><p>Two different parameters pull against each other.</p><div class="ex">A car body should be <b>stronger</b> (14 Strength) – but that makes it <b>heavier</b> (1 Weight of moving object).</div></div>
-      <div class="card"><span class="tag">Physical contradiction</span><h3>One thing must be X and not X</h3><p>The same parameter needs opposite values.</p><div class="ex">A coffee cup must be <b>hot</b> so the coffee stays warm – and <b>cold</b> so you can hold it.</div></div>
+      <div class="card"><span class="tag">Teknisk motsägelse</span><h3>När A blir bättre blir B sämre</h3><p>Två olika parametrar drar åt olika håll.</p><div class="ex">En bilkaross ska bli <b>starkare</b> (14 Hållfasthet) – men då blir den <b>tyngre</b> (1 Vikt hos rörligt föremål).</div></div>
+      <div class="card"><span class="tag">Fysikalisk motsägelse</span><h3>Samma sak måste vara X och inte X</h3><p>Samma parameter behöver motsatta värden.</p><div class="ex">En kaffekopp måste vara <b>varm</b> så att kaffet håller värmen – och <b>kall</b> så att du kan hålla i den.</div></div>
     </div>
   </div></div>
 
   <div class="step"><div class="n">02</div><div>
-    <h2>Aim for the ideal final result</h2>
-    <p>Imagine the perfect solution: the function happens, but the system that delivers it costs nothing, takes no space and causes no harm. The ideal often sounds impossible – that is the point. It shows which direction to search in.</p>
+    <h2>Sikta på det ideala slutresultatet</h2>
+    <p>Föreställ dig den perfekta lösningen: funktionen blir utförd, men systemet som gör det kostar ingenting, tar ingen plats och skadar ingenting. Idealet låter ofta omöjligt – det är meningen. Det visar åt vilket håll du ska leta.</p>
     <div class="two">
       <div>
-        <p class="ex"><b>Ideality</b> = useful functions ÷ (costs + harms)</p>
-        <label class="f" for="ib">Useful functions</label><input type="range" id="ib" min="1" max="10" value="5">
-        <label class="f" for="ic">Costs</label><input type="range" id="ic" min="1" max="10" value="5">
-        <label class="f" for="ih">Harms</label><input type="range" id="ih" min="0" max="10" value="3">
+        <p class="ex"><b>Idealitet</b> = nyttiga funktioner ÷ (kostnader + skador)</p>
+        <label class="f" for="ib">Nyttiga funktioner</label><input type="range" id="ib" min="1" max="10" value="5">
+        <label class="f" for="ic">Kostnader</label><input type="range" id="ic" min="1" max="10" value="5">
+        <label class="f" for="ih">Skador</label><input type="range" id="ih" min="0" max="10" value="3">
       </div>
-      <div class="card"><span class="tag">Ideality</span><div style="font-size:2.4rem;font-weight:800" id="iv">0.63</div><div class="meter"><i id="im"></i></div>
+      <div class="card"><span class="tag">Idealitet</span><div style="font-size:2.4rem;font-weight:800" id="iv">0.63</div><div class="meter"><i id="im"></i></div>
         <p class="muted" style="margin-top:10px" id="itxt"></p>
-        <div class="ex">Example: a self-cleaning window. Ideally, the <b>glass itself</b> keeps clean, <b>without</b> anyone washing it. (Real solution: a coating that uses sunlight and rain.)</div></div>
+        <div class="ex">Exempel: ett självrengörande fönster. Idealt håller <b>glaset</b> sig rent <b>på egen hand</b>, utan att någon tvättar det. (Verklig lösning: en beläggning som använder solljus och regn.)</div></div>
     </div>
   </div></div>
 
   <div class="step"><div class="n">03</div><div>
-    <h2>Physical contradictions: separate the opposites</h2>
-    <p>When something must be both X and not X, look for a way to give it each property where or when it is needed.</p>
+    <h2>Fysikaliska motsägelser: separera motsatserna</h2>
+    <p>När något måste vara både X och inte X – leta efter ett sätt att ge det varje egenskap där eller när den behövs.</p>
     <div class="four" id="sepCards"></div>
   </div></div>
 
   <div class="step"><div class="n">04</div><div>
-    <h2>Technical contradictions: the matrix</h2>
-    <p>Altshuller sorted problems by 39 general parameters, such as weight, speed, reliability and ease of use. For each pair – one improving, one getting worse – the contradiction matrix lists the principles that inventors used most often. Hover or tap a cell. Brighter cells have more suggestions.</p>
+    <h2>Tekniska motsägelser: matrisen</h2>
+    <p>Altshuller sorterade problemen efter 39 allmänna parametrar, till exempel vikt, hastighet, tillförlitlighet och hur lätt något är att använda. För varje par – en som ska bli bättre, en som blir sämre – visar motsägelsematrisen de principer som uppfinnare oftast har använt. Peka eller tryck på en ruta. Ju starkare färg, desto fler förslag.</p>
     <div class="mx-wrap">
-      <canvas id="mx" width="780" height="780" aria-label="Contradiction matrix heat map, 39 by 39"></canvas>
-      <div class="mx-info card" id="mxInfo"><span class="tag">Matrix cell</span><p class="muted">Rows: the parameter you want to <b>improve</b>. Columns: the parameter that gets <b>worse</b>.</p></div>
+      <canvas id="mx" width="780" height="780" aria-label="Motsägelsematrisen som värmekarta, 39 gånger 39"></canvas>
+      <div class="mx-info card" id="mxInfo"><span class="tag">Ruta i matrisen</span><p class="muted">Rader: parametern du vill <b>förbättra</b>. Kolumner: parametern som blir <b>sämre</b>.</p></div>
     </div>
   </div></div>
 
   <div class="step"><div class="n">05</div><div>
-    <h2>Apply a principle – then think</h2>
-    <p>The principles are prompts, not answers. "Segmentation" will not design your product, but it makes you ask: what if this were in pieces? Most good ideas come from translating a principle into the concrete parts of your own problem. The <a href="#solve">Solve</a> tab walks you through it, and the <a href="#ideas">Ideas</a> tab keeps what you come up with.</p>
+    <h2>Använd en princip – och tänk sedan</h2>
+    <p>Principerna är frågor, inte svar. ”Segmentering” konstruerar inte din produkt, men den får dig att fråga: tänk om det här var i delar? De flesta bra idéer kommer av att översätta en princip till de konkreta delarna i ditt eget problem. Fliken <a href="#solve">Lös</a> tar dig igenom det, och under <a href="#ideas">Idéer</a> sparas det du kommer på.</p>
     <div class="three">
-      <div class="card"><span class="tag">1 · Define</span><p>What should happen? What is in the way? Write the ideal final result.</p></div>
-      <div class="card"><span class="tag">2 · Formulate</span><p>Name the contradiction: technical (two parameters) or physical (opposite demands).</p></div>
-      <div class="card"><span class="tag">3 · Generate</span><p>Take each suggested principle and write at least one idea for your problem. Rate and keep the best.</p></div>
+      <div class="card"><span class="tag">1 · Beskriv</span><p>Vad ska hända? Vad står i vägen? Skriv det ideala slutresultatet.</p></div>
+      <div class="card"><span class="tag">2 · Formulera</span><p>Sätt ord på motsägelsen: teknisk (två parametrar) eller fysikalisk (motsatta krav).</p></div>
+      <div class="card"><span class="tag">3 · Skapa</span><p>Ta varje föreslagen princip och skriv minst en idé för ditt problem. Betygsätt och behåll de bästa.</p></div>
     </div>
   </div></div>
 </section>
@@ -269,9 +270,9 @@ dialog::backdrop{background:rgba(20,18,12,.45)}
 <section class="view" id="solve" hidden>
   <div class="solve">
     <aside class="side">
-      <span class="tag">Your problems</span>
+      <span class="tag">Dina problem</span>
       <div class="plist" id="plist"></div>
-      <button class="btn sm" id="newP" type="button" style="margin-top:10px">+ New problem</button>
+      <button class="btn sm" id="newP" type="button" style="margin-top:10px">+ Nytt problem</button>
     </aside>
     <div id="solveMain"></div>
   </div>
@@ -279,34 +280,34 @@ dialog::backdrop{background:rgba(20,18,12,.45)}
 
 <!-- ================= IDEAS ================= -->
 <section class="view" id="ideas" hidden>
-  <h1>Ideas</h1>
-  <p class="lead">Everything you have come up with, tagged with the principles behind it. Classify a new idea, rate them, and export the list. Ideas are stored in this browser only.</p>
+  <h1>Idéer</h1>
+  <p class="lead">Allt du har kommit på, märkt med principerna bakom. Klassificera en ny idé, betygsätt idéerna och exportera listan. Idéerna sparas bara i den här webbläsaren.</p>
   <div class="card" style="margin:18px 0">
-    <h2>Classify an idea</h2>
+    <h2>Klassificera en idé</h2>
     <div class="classify">
       <div>
-        <label class="f" for="cText">Describe an idea – your own, or an invention you have seen</label>
-        <textarea id="cText" rows="4" placeholder="e.g. A folding phone with a flexible screen that is small in your pocket and big when you open it"></textarea>
-        <label class="f" for="cProb">Belongs to</label>
+        <label class="f" for="cText">Beskriv en idé – din egen eller en uppfinning du har sett</label>
+        <textarea id="cText" rows="4" placeholder="t.ex. En vikbar mobil med böjlig skärm som är liten i fickan och stor när man fäller upp den"></textarea>
+        <label class="f" for="cProb">Hör till</label>
         <select id="cProb"></select>
-        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="cSave" type="button">Save idea</button><button class="btn" id="spark" type="button">🎲 Random principle</button></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="cSave" type="button">Spara idén</button><button class="btn" id="spark" type="button">🎲 Slumpa en princip</button></div>
       </div>
       <div>
-        <span class="tag">Which principles does it use?</span>
-        <p class="muted" style="font-size:.88rem;margin:4px 0 8px">Suggestions from the words you use. Tap to select or deselect – you decide.</p>
+        <span class="tag">Vilka principer använder den?</span>
+        <p class="muted" style="font-size:.88rem;margin:4px 0 8px">Förslag utifrån orden du använder. Tryck för att välja eller välja bort – du bestämmer.</p>
         <div class="sugg" id="sugg"></div>
-        <div class="pick" style="margin-top:8px"><input type="search" id="cAdd" placeholder="Add another principle …" aria-label="Add a principle"><div class="list" id="cAddList" hidden></div></div>
+        <div class="pick" style="margin-top:8px"><input type="search" id="cAdd" placeholder="Lägg till en princip …" aria-label="Lägg till en princip"><div class="list" id="cAddList" hidden></div></div>
       </div>
     </div>
   </div>
   <div class="toolbar">
-    <select id="fProb" aria-label="Filter by problem"></select>
-    <select id="fPrin" aria-label="Filter by principle"></select>
-    <select id="fSort" aria-label="Sort"><option value="new">Newest first</option><option value="score">Best rated first</option><option value="prin">By principle</option></select>
+    <select id="fProb" aria-label="Filtrera efter problem"></select>
+    <select id="fPrin" aria-label="Filtrera efter princip"></select>
+    <select id="fSort" aria-label="Sortera"><option value="new">Nyast först</option><option value="score">Högst betyg först</option><option value="prin">Efter princip</option></select>
     <span style="flex:1"></span>
-    <button class="btn sm" id="exMd" type="button">Export Markdown</button>
-    <button class="btn sm" id="exJson" type="button">Export JSON</button>
-    <label class="btn sm" style="display:inline-block">Import JSON<input type="file" id="imJson" accept="application/json" hidden></label>
+    <button class="btn sm" id="exMd" type="button">Exportera Markdown</button>
+    <button class="btn sm" id="exJson" type="button">Exportera JSON</button>
+    <label class="btn sm" style="display:inline-block">Importera JSON<input type="file" id="imJson" accept="application/json" hidden></label>
   </div>
   <div id="ideaStats" class="muted" style="margin-bottom:10px;font-size:.9rem"></div>
   <div class="ideas" id="ideaList"></div>
@@ -314,13 +315,13 @@ dialog::backdrop{background:rgba(20,18,12,.45)}
 
 <!-- ================= PRINCIPLES ================= -->
 <section class="view" id="principles" hidden>
-  <h1>The 40 inventive principles</h1>
-  <p class="lead">Each one is a pattern Altshuller found again and again in patents. Search by word, or open a principle to see its variants, examples and a question to ask about your own problem.</p>
-  <div class="toolbar"><input type="search" id="pSearch" placeholder="Search, e.g. heat, split, light …" style="max-width:360px" aria-label="Search principles"><span class="muted" id="pCount"></span></div>
+  <h1>De 40 uppfinningsprinciperna</h1>
+  <p class="lead">Var och en är ett mönster som Altshuller hittade om och om igen i patent. Sök på ett ord, eller öppna en princip för att se varianter, exempel och en fråga att ställa om ditt eget problem.</p>
+  <div class="toolbar"><input type="search" id="pSearch" placeholder="Sök, t.ex. värme, dela, ljus …" style="max-width:360px" aria-label="Sök bland principerna"><span class="muted" id="pCount"></span></div>
   <div class="pgrid" id="pgrid"></div>
 </section>
 
-<div class="foot">TRIZ was developed by Genrich Altshuller and colleagues. The contradiction matrix values come from the open-source <span class="mono">triz-mcp</span> package (MIT License), which imports the classic Altshuller matrix; descriptions and prompts on this page are paraphrased.</div>
+<div class="foot">TRIZ utvecklades av Genrich Altshuller och hans kollegor. Värdena i motsägelsematrisen kommer från paketet <span class="mono">triz-mcp</span> med öppen källkod (MIT-licens), som innehåller Altshullers klassiska matris. Beskrivningar och frågor på sidan är skrivna med egna ord.</div>
 </main>
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
@@ -343,17 +344,17 @@ let DB = { problems: [], current: null };
 try { DB = JSON.parse(localStorage.getItem(KEY)) || DB; } catch (e) {}
 if (!Array.isArray(DB.problems)) DB = { problems: [], current: null };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
-function newProblem(name = "Untitled problem") {
+function newProblem(name = "Namnlöst problem") {
   const p = { id: uid(), name, desc: "", ifr: { who: "", does: "", without: "" }, type: "tech", imp: null, wor: null, pairs: [], phys: { param: "", a: "", b: "", sep: null }, ideas: [], created: Date.now() };
   DB.problems.unshift(p); DB.current = p.id; save(); return p;
 }
 const cur = () => DB.problems.find((p) => p.id === DB.current) || DB.problems[0] || null;
 if (!DB.problems.length) {
   // A worked example so the page isn't empty on the first visit.
-  const p = newProblem("Example: a lighter bicycle frame");
-  Object.assign(p, { desc: "The frame should be stiffer so the bike feels responsive, but more material makes it heavier and more expensive.", ifr: { who: "the frame", does: "stays stiff where the forces act", without: "adding weight" }, imp: 14, wor: 1,
-    ideas: [{ id: uid(), text: "Hollow tubes: material only where it carries load, air in the middle.", principles: [31, 3], nov: 2, fea: 5, created: Date.now() - 2000 },
-            { id: uid(), text: "Carbon-fibre composite laid in the direction of the load.", principles: [40, 3], nov: 3, fea: 4, created: Date.now() - 1000 }] });
+  const p = newProblem("Exempel: en lättare cykelram");
+  Object.assign(p, { desc: "Ramen ska vara styvare så att cykeln känns spänstig, men mer material gör den tyngre och dyrare.", ifr: { who: "ramen", does: "vara styv där krafterna verkar", without: "att bli tyngre" }, imp: 14, wor: 1,
+    ideas: [{ id: uid(), text: "Ihåliga rör: material bara där det bär last, luft i mitten.", principles: [31, 3], nov: 2, fea: 5, created: Date.now() - 2000 },
+            { id: uid(), text: "Kolfiberkomposit som läggs i lastens riktning.", principles: [40, 3], nov: 3, fea: 4, created: Date.now() - 1000 }] });
   save();
 }
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1800); }
@@ -389,13 +390,13 @@ function openPrinciple(id) {
   const p = pr(id);
   const rows = [], cols = [];
   MX.forEach((r, i) => r.forEach((c, w) => { if (c && c.includes(id)) { rows.push(i + 1); cols.push(w + 1); } }));
-  $("dlgBody").innerHTML = `<button class="close" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
-    <span class="num">Principle ${p.id}</span><h2>${esc(p.name)}</h2><p><b>${esc(p.essence)}</b></p>
+  $("dlgBody").innerHTML = `<button class="close" type="button" aria-label="Stäng" onclick="this.closest('dialog').close()">×</button>
+    <span class="num">Princip ${p.id}</span><h2>${esc(p.name)}</h2><p><b>${esc(p.essence)}</b></p>
     <ul>${p.subs.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-    <span class="tag">Examples</span><ul>${p.examples.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
-    <p class="ex"><b>Ask yourself:</b> ${esc(p.prompt)}</p>
-    <p class="muted" style="font-size:.9rem">Recommended in ${rows.length} of the matrix's cells.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" type="button" id="dlgIdea">Write an idea with this principle</button></div>`;
+    <span class="tag">Exempel</span><ul>${p.examples.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    <p class="ex"><b>Fråga dig:</b> ${esc(p.prompt)}</p>
+    <p class="muted" style="font-size:.9rem">Föreslås i ${rows.length} av matrisens rutor.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc" type="button" id="dlgIdea">Skriv en idé med den här principen</button></div>`;
   $("dlgIdea").onclick = () => { $("dlg").close(); location.hash = "#ideas"; setTimeout(() => { classSel = new Set([id]); renderSugg(); $("cText").focus(); }, 30); };
   $("dlg").showModal();
 }
@@ -408,13 +409,13 @@ $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").
     const v = +$("see").value;
     if (broken) { beam.style.transform = "translateY(-18px)"; return; }
     beam.style.transform = `rotate(${v * 14}deg)`;
-    cap.textContent = v < -0.2 ? "Stronger … but heavier" : v > 0.2 ? "Lighter … but weaker" : "Make it stronger and it gets heavier";
+    cap.textContent = v < -0.2 ? "Starkare … men tyngre" : v > 0.2 ? "Lättare … men svagare" : "Gör den starkare så blir den tyngre";
   };
-  $("see").oninput = () => { broken = false; $("breakIt").textContent = "Use TRIZ"; set(); };
+  $("see").oninput = () => { broken = false; $("breakIt").textContent = "Använd TRIZ"; set(); };
   $("breakIt").onclick = () => {
-    broken = !broken; $("breakIt").textContent = broken ? "Back to compromise" : "Use TRIZ";
-    cap.textContent = broken ? "Hollow tubes, composites: stronger AND lighter" : "Make it stronger and it gets heavier";
-    $("labB").textContent = broken ? "Lightness" : "Weight"; set();
+    broken = !broken; $("breakIt").textContent = broken ? "Tillbaka till kompromissen" : "Använd TRIZ";
+    cap.textContent = broken ? "Ihåliga rör, kompositer: starkare OCH lättare" : "Gör den starkare så blir den tyngre";
+    $("labB").textContent = broken ? "Lätthet" : "Vikt"; set();
   };
   set();
 })();
@@ -423,7 +424,7 @@ $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").
     const b = +$("ib").value, c = +$("ic").value, h = +$("ih").value, v = b / (c + h);
     $("iv").textContent = v.toFixed(2);
     $("im").style.width = Math.min(100, (v / 3) * 100) + "%";
-    $("itxt").textContent = v >= 2 ? "Close to ideal: lots of function for little cost and harm." : v >= 1 ? "Better than break-even. What could still be removed?" : "The system costs and harms more than it gives. Look for ways to remove parts.";
+    $("itxt").textContent = v >= 2 ? "Nära idealet: mycket funktion för lite kostnad och skada." : v >= 1 ? "Mer nytta än kostnad. Vad skulle fortfarande kunna tas bort?" : "Systemet kostar och skadar mer än det ger. Leta efter delar att ta bort.";
   };
   ["ib", "ic", "ih"].forEach((k) => ($(k).oninput = f)); f();
 })();
@@ -458,15 +459,15 @@ function mxShow(at) {
   mxHover = at; drawMatrix();
   if (!at) return;
   const [i, w] = at, v = cell(i, w);
-  $("mxInfo").innerHTML = `<span class="tag">Cell ${i} × ${w}</span>
-    <p style="margin:6px 0"><b class="up" style="color:var(--ok)">▲ Improve</b> <span class="mono">${i}</span> ${esc(pa(i).name)}</p>
-    <p><b style="color:var(--bad)">▼ Gets worse</b> <span class="mono">${w}</span> ${esc(pa(w).name)}</p>
-    ${i === w ? `<p class="muted">The same parameter in both directions is a <b>physical contradiction</b> – use separation.</p>`
+  $("mxInfo").innerHTML = `<span class="tag">Ruta ${i} × ${w}</span>
+    <p style="margin:6px 0"><b class="up" style="color:var(--ok)">▲ Förbättra</b> <span class="mono">${i}</span> ${esc(pa(i).name)}</p>
+    <p><b style="color:var(--bad)">▼ Blir sämre</b> <span class="mono">${w}</span> ${esc(pa(w).name)}</p>
+    ${i === w ? `<p class="muted">Samma parameter åt båda hållen är en <b>fysikalisk motsägelse</b> – använd separation.</p>`
       : v.length ? `<div class="chips">${v.map((n) => `<button class="chip" type="button" data-p="${n}"><span class="num">${n}</span>${esc(pr(n).name)}</button>`).join("")}</div>
-        <p style="margin-top:12px"><a href="#solve" class="btn sm pri" style="text-decoration:none" id="mxUse">Use this contradiction →</a></p>`
-      : `<p class="muted">No principles recorded for this pair. Try rephrasing the contradiction with neighbouring parameters.</p>`}`;
+        <p style="margin-top:12px"><a href="#solve" class="btn sm pri" style="text-decoration:none" id="mxUse">Använd den här motsägelsen →</a></p>`
+      : `<p class="muted">Matrisen har inga principer för det här paret. Pröva att formulera motsägelsen med närliggande parametrar.</p>`}`;
   const u = $("mxUse");
-  if (u) u.onclick = (e) => { e.preventDefault(); let p = cur(); if (!p || (p.imp && p.wor) || p.ideas.length) p = newProblem(`Improve ${pa(i).name.toLowerCase()} without losing ${pa(w).name.toLowerCase()}`); p.type = "tech"; p.imp = i; p.wor = w; DB.current = p.id; save(); location.hash = "#solve"; };
+  if (u) u.onclick = (e) => { e.preventDefault(); let p = cur(); if (!p || (p.imp && p.wor) || p.ideas.length) p = newProblem(`Bättre ${pa(i).name.toLowerCase()} utan sämre ${pa(w).name.toLowerCase()}`); p.type = "tech"; p.imp = i; p.wor = w; DB.current = p.id; save(); location.hash = "#solve"; };
 }
 $("mx").addEventListener("pointermove", (e) => { const a = mxAt(e); if (a && (!mxHover || a[0] !== mxHover[0] || a[1] !== mxHover[1])) mxShow(a); });
 $("mx").addEventListener("pointerdown", (e) => mxShow(mxAt(e)));
@@ -481,8 +482,8 @@ function principleMatches(p, q) {
 function renderPGrid() {
   const q = $("pSearch").value.trim();
   const list = PR.filter((p) => principleMatches(p, q));
-  $("pCount").textContent = q ? `${list.length} of 40` : "";
-  $("pgrid").innerHTML = list.map((p) => `<button class="pc${q ? " hit" : ""}" type="button" data-p="${p.id}"><span class="num">${String(p.id).padStart(2, "0")}</span><b>${esc(p.name)}</b><span>${esc(p.essence)}</span></button>`).join("") || `<div class="empty">No principle matches “${esc(q)}”.</div>`;
+  $("pCount").textContent = q ? `${list.length} av 40` : "";
+  $("pgrid").innerHTML = list.map((p) => `<button class="pc${q ? " hit" : ""}" type="button" data-p="${p.id}"><span class="num">${String(p.id).padStart(2, "0")}</span><b>${esc(p.name)}</b><span>${esc(p.essence)}</span></button>`).join("") || `<div class="empty">Ingen princip matchar ”${esc(q)}”.</div>`;
 }
 $("pSearch").oninput = renderPGrid;
 $("pgrid").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) openPrinciple(+b.dataset.p); });
@@ -491,7 +492,7 @@ renderPGrid();
 /* ================= SOLVE ================= */
 function renderPList() {
   const c = cur();
-  $("plist").innerHTML = DB.problems.map((p) => `<button type="button" data-id="${p.id}" class="${c && p.id === c.id ? "on" : ""}">${esc(p.name || "Untitled")}<small>${p.ideas.length} idea${p.ideas.length === 1 ? "" : "s"}</small></button>`).join("");
+  $("plist").innerHTML = DB.problems.map((p) => `<button type="button" data-id="${p.id}" class="${c && p.id === c.id ? "on" : ""}">${esc(p.name || "Namnlöst")}<small>${p.ideas.length} ${p.ideas.length === 1 ? "idé" : "idéer"}</small></button>`).join("");
 }
 $("plist").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) { DB.current = b.dataset.id; save(); renderSolve(); } });
 $("newP").onclick = () => { newProblem(); renderSolve(); $("pName")?.select(); };
@@ -499,7 +500,7 @@ $("newP").onclick = () => { newProblem(); renderSolve(); $("pName")?.select(); }
 function paramPicker(elId, value, onPick, placeholder) {
   const box = $(elId);
   if (value) {
-    box.innerHTML = `<div class="chosen"><span class="num">${value}</span><div><b>${esc(pa(value).name)}</b><br><small class="muted">${esc(pa(value).hint)}</small></div><button class="x" type="button" aria-label="Change">×</button></div>`;
+    box.innerHTML = `<div class="chosen"><span class="num">${value}</span><div><b>${esc(pa(value).name)}</b><br><small class="muted">${esc(pa(value).hint)}</small></div><button class="x" type="button" aria-label="Ändra">×</button></div>`;
     box.querySelector(".x").onclick = () => onPick(null);
     return;
   }
@@ -514,11 +515,11 @@ function paramPicker(elId, value, onPick, placeholder) {
       if (p.group !== g && !q) { g = p.group; html += `<div class="g">${esc(g)}</div>`; }
       html += `<button type="button" data-id="${p.id}" class="${k === act ? "act" : ""}"><span class="mono" style="color:var(--acc)">${p.id}</span> ${esc(p.name)}<small>${esc(p.hint)}</small></button>`;
     });
-    list.innerHTML = html || `<div class="g">No match</div>`;
+    list.innerHTML = html || `<div class="g">Ingen träff</div>`;
     list.hidden = false;
   };
   // Grouped order when not searching
-  const grouped = () => { const order = ["Physical", "Performance", "Resources", "Losses", "Harm", "Ease"]; return [...PA].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.id - b.id); };
+  const grouped = () => { const order = TRIZ_GROUPS; return [...PA].sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group) || a.id - b.id); };
   const PAo = grouped();
   const drawG = () => { const q = inp.value.trim(); if (q) return draw(); items = PAo; let g = "", html = ""; items.forEach((p, k) => { if (p.group !== g) { g = p.group; html += `<div class="g">${esc(g)}</div>`; } html += `<button type="button" data-id="${p.id}" class="${k === act ? "act" : ""}"><span class="mono" style="color:var(--acc)">${p.id}</span> ${esc(p.name)}<small>${esc(p.hint)}</small></button>`; }); list.innerHTML = html; list.hidden = false; };
   inp.onfocus = () => { act = 0; drawG(); };
@@ -550,7 +551,7 @@ function recommend(p) {
         const freq = new Map();
         MX[i - 1].forEach((c) => c && c.forEach((n) => freq.set(n, (freq.get(n) || 0) + 1)));
         MX.forEach((r) => { const c = r[w - 1]; if (c) c.forEach((n) => freq.set(n, (freq.get(n) || 0) + 1)); });
-        [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([n], k) => add(n, 1.5 - k * 0.2, `often for ${i} / ${w}`));
+        [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([n], k) => add(n, 1.5 - k * 0.2, `ofta för ${i} / ${w}`));
       }
     });
   } else if (p.phys.sep) {
@@ -567,23 +568,23 @@ function renderSolve() {
   const isT = p.type === "tech";
   $("solveMain").innerHTML = `
     <div class="stage">
-      <h2><span class="n">1</span>The problem</h2>
-      <label class="f" for="pName">Name</label><input type="text" id="pName" value="${esc(p.name)}">
-      <label class="f" for="pDesc">What should happen – and what is getting in the way?</label>
-      <textarea id="pDesc" rows="3" placeholder="Describe the situation in a few sentences.">${esc(p.desc)}</textarea>
+      <h2><span class="n">1</span>Problemet</h2>
+      <label class="f" for="pName">Namn</label><input type="text" id="pName" value="${esc(p.name)}">
+      <label class="f" for="pDesc">Vad ska hända – och vad står i vägen?</label>
+      <textarea id="pDesc" rows="3" placeholder="Beskriv situationen med några meningar.">${esc(p.desc)}</textarea>
     </div>
     <div class="stage">
-      <h2><span class="n">2</span>Ideal final result</h2>
-      <p class="muted">Finish the sentence. Be bold – describe the ideal, not what seems possible.</p>
-      <div class="ifr">Ideally, <input type="text" id="ifrWho" placeholder="the system / the part" value="${esc(p.ifr.who)}" aria-label="who"> itself <input type="text" id="ifrDoes" placeholder="does what is needed" value="${esc(p.ifr.does)}" aria-label="does"> without <input type="text" id="ifrWithout" placeholder="the cost, harm or effort" value="${esc(p.ifr.without)}" aria-label="without">.</div>
+      <h2><span class="n">2</span>Idealt slutresultat</h2>
+      <p class="muted">Avsluta meningen. Var djärv – beskriv idealet, inte det som verkar möjligt.</p>
+      <div class="ifr">Idealt ska <input type="text" id="ifrWho" placeholder="systemet / delen" value="${esc(p.ifr.who)}" aria-label="vad"> <input type="text" id="ifrDoes" placeholder="göra det som behövs" value="${esc(p.ifr.does)}" aria-label="gör"> på egen hand, utan <input type="text" id="ifrWithout" placeholder="kostnaden, skadan eller besväret" value="${esc(p.ifr.without)}" aria-label="utan">.</div>
     </div>
     <div class="stage">
-      <h2><span class="n">3</span>The contradiction</h2>
-      <div class="seg" role="group" aria-label="Contradiction type"><button type="button" data-t="tech" aria-pressed="${isT}">Technical: A vs B</button><button type="button" data-t="phys" aria-pressed="${!isT}">Physical: X and not X</button></div>
+      <h2><span class="n">3</span>Motsägelsen</h2>
+      <div class="seg" role="group" aria-label="Typ av motsägelse"><button type="button" data-t="tech" aria-pressed="${isT}">Teknisk: A mot B</button><button type="button" data-t="phys" aria-pressed="${!isT}">Fysikalisk: X och inte X</button></div>
       <div id="cBody" style="margin-top:14px"></div>
     </div>
     <div class="stage">
-      <h2><span class="n">4</span>Principles to try</h2>
+      <h2><span class="n">4</span>Principer att pröva</h2>
       <div id="recs"></div>
     </div>`;
   const bind = (id, fn) => { $(id).oninput = () => { fn($(id).value); save(); if (id === "pName") renderPList(); }; };
@@ -596,19 +597,19 @@ function renderSolve() {
 function renderContradiction(p) {
   const box = $("cBody");
   if (p.type === "tech") {
-    box.innerHTML = `<div class="vs"><div><label class="f"><span class="up" style="color:var(--ok)">▲</span> I want to improve …</label><div id="impBox"></div></div><div class="arrow">but</div><div><label class="f"><span style="color:var(--bad)">▼</span> … and then this gets worse</label><div id="worBox"></div></div></div>
+    box.innerHTML = `<div class="vs"><div><label class="f"><span class="up" style="color:var(--ok)">▲</span> Jag vill förbättra …</label><div id="impBox"></div></div><div class="arrow">men</div><div><label class="f"><span style="color:var(--bad)">▼</span> … och då blir det här sämre</label><div id="worBox"></div></div></div>
       <div class="contras" id="pairs"></div>
-      ${p.imp && p.wor ? `<button class="btn sm" id="addPair" type="button">+ Keep this pair and add another</button>` : ""}`;
-    paramPicker("impBox", p.imp, (v) => { p.imp = v; save(); renderContradiction(p); renderRecs(p); }, "Search 39 parameters, e.g. speed");
-    paramPicker("worBox", p.wor, (v) => { p.wor = v; save(); renderContradiction(p); renderRecs(p); }, "e.g. weight, reliability, cost");
-    $("pairs").innerHTML = p.pairs.map(([i, w], k) => `<div class="contra"><span class="mono" style="color:var(--ok)">▲${i}</span> ${esc(pa(i).name)} <span class="muted">vs</span> <span class="mono" style="color:var(--bad)">▼${w}</span> ${esc(pa(w).name)}<button class="x" type="button" data-k="${k}" aria-label="Remove">×</button></div>`).join("");
+      ${p.imp && p.wor ? `<button class="btn sm" id="addPair" type="button">+ Spara paret och lägg till ett till</button>` : ""}`;
+    paramPicker("impBox", p.imp, (v) => { p.imp = v; save(); renderContradiction(p); renderRecs(p); }, "Sök bland 39 parametrar, t.ex. hastighet");
+    paramPicker("worBox", p.wor, (v) => { p.wor = v; save(); renderContradiction(p); renderRecs(p); }, "t.ex. vikt, tillförlitlighet, tid");
+    $("pairs").innerHTML = p.pairs.map(([i, w], k) => `<div class="contra"><span class="mono" style="color:var(--ok)">▲${i}</span> ${esc(pa(i).name)} <span class="muted">mot</span> <span class="mono" style="color:var(--bad)">▼${w}</span> ${esc(pa(w).name)}<button class="x" type="button" data-k="${k}" aria-label="Ta bort">×</button></div>`).join("");
     $("pairs").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { p.pairs.splice(+b.dataset.k, 1); save(); renderContradiction(p); renderRecs(p); } };
     if ($("addPair")) $("addPair").onclick = () => { p.pairs.push([p.imp, p.wor]); p.imp = null; p.wor = null; save(); renderContradiction(p); renderRecs(p); };
-    if (p.imp && p.imp === p.wor) box.insertAdjacentHTML("beforeend", `<p class="ex">You picked the same parameter twice. That is a physical contradiction – switch to <b>Physical</b> above.</p>`);
+    if (p.imp && p.imp === p.wor) box.insertAdjacentHTML("beforeend", `<p class="ex">Du valde samma parameter två gånger. Det är en fysikalisk motsägelse – byt till <b>Fysikalisk</b> ovan.</p>`);
   } else {
     const ph = p.phys;
-    box.innerHTML = `<div class="ifr"><input type="text" id="phParam" placeholder="the cup / the frame / the meeting" value="${esc(ph.param)}" aria-label="what"> must be <input type="text" id="phA" placeholder="hot" value="${esc(ph.a)}" aria-label="property"> and also <input type="text" id="phB" placeholder="cold" value="${esc(ph.b)}" aria-label="opposite property">.</div>
-      <p class="muted" style="margin-top:12px">Which question gets a "yes"? Choose a way to separate the two demands.</p>
+    box.innerHTML = `<div class="ifr"><input type="text" id="phParam" placeholder="koppen / ramen / mötet" value="${esc(ph.param)}" aria-label="vad"> måste vara <input type="text" id="phA" placeholder="varm" value="${esc(ph.a)}" aria-label="egenskap"> och samtidigt <input type="text" id="phB" placeholder="kall" value="${esc(ph.b)}" aria-label="motsatt egenskap">.</div>
+      <p class="muted" style="margin-top:12px">Vilken fråga får ett ja? Välj ett sätt att separera de två kraven.</p>
       <div class="sep">${SEP.map((s) => `<button class="card${ph.sep === s.id ? " on" : ""}" type="button" data-s="${s.id}" style="text-align:left"><span class="tag">${esc(s.name)}</span><p style="margin:6px 0 4px;font-weight:650">${esc(s.q)}</p><span class="muted" style="font-size:.9rem">${esc(s.ex)}</span></button>`).join("")}</div>`;
     ["phParam", "phA", "phB"].forEach((k, i) => ($(k).oninput = () => { ph[["param", "a", "b"][i]] = $(k).value; save(); }));
     box.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => { ph.sep = ph.sep === b.dataset.s ? null : b.dataset.s; save(); renderContradiction(p); renderRecs(p); }));
@@ -617,24 +618,24 @@ function renderContradiction(p) {
 function renderRecs(p) {
   const { list, fallback } = recommend(p);
   const box = $("recs");
-  if (!list.length) { box.innerHTML = `<div class="empty">${p.type === "tech" ? "Pick what you want to improve and what gets worse – the matrix will suggest principles." : "Choose a way of separating the two demands to see principles."}</div>`; return; }
+  if (!list.length) { box.innerHTML = `<div class="empty">${p.type === "tech" ? "Välj vad du vill förbättra och vad som blir sämre – så föreslår matrisen principer." : "Välj ett sätt att separera de två kraven för att se principer."}</div>`; return; }
   const ideasFor = (n) => p.ideas.filter((i) => i.principles.includes(n));
-  box.innerHTML = (fallback ? `<p class="ex">The matrix has no entry for one of your pairs, so the principles used most often for those parameters are shown too.</p>` : "") +
+  box.innerHTML = (fallback ? `<p class="ex">Matrisen saknar förslag för ett av dina par, så de principer som oftast används för de parametrarna visas också.</p>` : "") +
     `<div class="recs">${list.slice(0, 8).map(({ n, why }, k) => { const P = pr(n), mine = ideasFor(n); return `<div class="rec">
-      <div class="rec-h"><span class="num">${n}</span><h3>${esc(P.name)}</h3><span class="hits">${k === 0 ? "Strongest suggestion · " : ""}from ${esc(why.join(", "))}</span></div>
-      <p style="margin:4px 0">${esc(P.essence)} <button class="btn sm" type="button" data-p="${n}" style="margin-left:4px">More</button></p>
-      <p class="muted" style="font-size:.92rem;margin:0">e.g. ${esc(P.examples.slice(0, 2).join(" · "))}</p>
+      <div class="rec-h"><span class="num">${n}</span><h3>${esc(P.name)}</h3><span class="hits">${k === 0 ? "Starkast förslag · " : ""}från ${esc(why.join(", "))}</span></div>
+      <p style="margin:4px 0">${esc(P.essence)} <button class="btn sm" type="button" data-p="${n}" style="margin-left:4px">Mer</button></p>
+      <p class="muted" style="font-size:.92rem;margin:0">t.ex. ${esc(P.examples.slice(0, 2).join(" · "))}</p>
       <p class="prompt">${esc(P.prompt)}</p>
       ${mine.length ? `<ul>${mine.map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>` : ""}
-      <div class="add"><textarea rows="1" placeholder="Your idea using ${esc(P.name.toLowerCase())} …" data-n="${n}" aria-label="Idea using ${esc(P.name)}"></textarea><button class="btn acc" type="button" data-add="${n}">Add</button></div></div>`; }).join("")}</div>
-    ${list.length > 8 ? `<p class="muted" style="margin-top:10px">${list.length - 8} more principles also came up: ${list.slice(8).map(({ n }) => `<button class="chip" type="button" data-p="${n}"><span class="num">${n}</span>${esc(pr(n).name)}</button>`).join(" ")}</p>` : ""}`;
+      <div class="add"><textarea rows="1" placeholder="Din idé med ${esc(P.name.toLowerCase())} …" data-n="${n}" aria-label="Idé med ${esc(P.name)}"></textarea><button class="btn acc" type="button" data-add="${n}">Lägg till</button></div></div>`; }).join("")}</div>
+    ${list.length > 8 ? `<p class="muted" style="margin-top:10px">${list.length - 8} principer till kom också upp: ${list.slice(8).map(({ n }) => `<button class="chip" type="button" data-p="${n}"><span class="num">${n}</span>${esc(pr(n).name)}</button>`).join(" ")}</p>` : ""}`;
   box.onclick = (e) => {
     const m = e.target.closest("[data-p]"); if (m) return openPrinciple(+m.dataset.p);
     const a = e.target.closest("[data-add]"); if (!a) return;
     const n = +a.dataset.add, ta = box.querySelector(`textarea[data-n="${n}"]`), t = ta.value.trim();
     if (!t) return ta.focus();
     p.ideas.unshift({ id: uid(), text: t, principles: [n], nov: 0, fea: 0, created: Date.now() }); save();
-    toast("Idea saved"); renderRecs(p); renderPList();
+    toast("Idén är sparad"); renderRecs(p); renderPList();
   };
   box.querySelectorAll("textarea").forEach((ta) => (ta.onkeydown = (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) box.querySelector(`[data-add="${ta.dataset.n}"]`).click(); }));
 }
@@ -654,14 +655,14 @@ function renderSugg() {
   const s = suggest($("cText").value);
   const shown = new Map(s.map((x) => [x.id, x.s]));
   classSel.forEach((id) => { if (!shown.has(id)) shown.set(id, 0); });
-  $("sugg").innerHTML = shown.size ? [...shown.entries()].map(([id, sc]) => `<button type="button" data-id="${id}" class="${classSel.has(id) ? "on" : ""}" aria-pressed="${classSel.has(id)}"><span class="num">${id}</span>${esc(pr(id).name)}<span class="sc">${sc ? "match " + sc : "chosen"}</span></button>`).join("")
-    : `<div class="empty" style="padding:14px">Write a few words about the idea, or add a principle below.</div>`;
+  $("sugg").innerHTML = shown.size ? [...shown.entries()].map(([id, sc]) => `<button type="button" data-id="${id}" class="${classSel.has(id) ? "on" : ""}" aria-pressed="${classSel.has(id)}"><span class="num">${id}</span>${esc(pr(id).name)}<span class="sc">${sc ? "träff " + sc : "vald"}</span></button>`).join("")
+    : `<div class="empty" style="padding:14px">Skriv några ord om idén, eller lägg till en princip nedan.</div>`;
 }
 $("cText").oninput = renderSugg;
 $("sugg").onclick = (e) => { const b = e.target.closest("[data-id]"); if (!b) return; const id = +b.dataset.id; classSel.has(id) ? classSel.delete(id) : classSel.add(id); renderSugg(); };
 (function addPicker() {
   const inp = $("cAdd"), list = $("cAddList");
-  const draw = () => { const q = inp.value.trim(); const l = PR.filter((p) => principleMatches(p, q)).slice(0, 12); list.innerHTML = l.map((p) => `<button type="button" data-id="${p.id}"><span class="mono" style="color:var(--acc)">${p.id}</span> ${esc(p.name)}<small>${esc(p.essence)}</small></button>`).join("") || `<div class="g">No match</div>`; list.hidden = false; };
+  const draw = () => { const q = inp.value.trim(); const l = PR.filter((p) => principleMatches(p, q)).slice(0, 12); list.innerHTML = l.map((p) => `<button type="button" data-id="${p.id}"><span class="mono" style="color:var(--acc)">${p.id}</span> ${esc(p.name)}<small>${esc(p.essence)}</small></button>`).join("") || `<div class="g">Ingen träff</div>`; list.hidden = false; };
   inp.onfocus = draw; inp.oninput = draw;
   inp.onblur = () => setTimeout(() => (list.hidden = true), 150);
   list.onmousedown = (e) => { const b = e.target.closest("[data-id]"); if (b) { e.preventDefault(); classSel.add(+b.dataset.id); inp.value = ""; list.hidden = true; renderSugg(); } };
@@ -670,25 +671,25 @@ $("cSave").onclick = () => {
   const t = $("cText").value.trim();
   if (!t) return $("cText").focus();
   let p = DB.problems.find((x) => x.id === $("cProb").value);
-  if (!p) p = newProblem("Loose ideas");
+  if (!p) p = newProblem("Lösa idéer");
   p.ideas.unshift({ id: uid(), text: t, principles: [...classSel].sort((a, b) => a - b), nov: 0, fea: 0, created: Date.now() });
-  save(); $("cText").value = ""; classSel = new Set(); renderSugg(); renderIdeas(); toast("Idea saved");
+  save(); $("cText").value = ""; classSel = new Set(); renderSugg(); renderIdeas(); toast("Idén är sparad");
 };
 $("spark").onclick = () => {
   const n = 1 + Math.floor(Math.random() * 40), P = pr(n);
   classSel = new Set([n]); renderSugg();
-  $("cText").placeholder = `${P.prompt}  (Principle ${n}: ${P.name})`;
-  $("cText").focus(); toast(`Principle ${n}: ${P.name}`);
+  $("cText").placeholder = `${P.prompt}  (Princip ${n}: ${P.name})`;
+  $("cText").focus(); toast(`Princip ${n}: ${P.name}`);
 };
 
 function allIdeas() { return DB.problems.flatMap((p) => p.ideas.map((i) => ({ ...i, pid: p.id, pname: p.name }))); }
 function renderIdeas() {
-  const opts = DB.problems.map((p) => `<option value="${p.id}">${esc(p.name || "Untitled")}</option>`).join("");
+  const opts = DB.problems.map((p) => `<option value="${p.id}">${esc(p.name || "Namnlöst")}</option>`).join("");
   const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some((o) => o.value === v)) $(id).value = v; };
-  keep("cProb", opts + `<option value="">+ New: loose ideas</option>`);
+  keep("cProb", opts + `<option value="">+ Nytt: lösa idéer</option>`);
   if (!$("cProb").value && cur()) $("cProb").value = cur().id;
-  keep("fProb", `<option value="">All problems</option>` + opts);
-  keep("fPrin", `<option value="">All principles</option>` + PR.map((p) => `<option value="${p.id}">${p.id}. ${esc(p.name)}</option>`).join(""));
+  keep("fProb", `<option value="">Alla problem</option>` + opts);
+  keep("fPrin", `<option value="">Alla principer</option>` + PR.map((p) => `<option value="${p.id}">${p.id}. ${esc(p.name)}</option>`).join(""));
   renderSugg();
   let L = allIdeas();
   const fp = $("fProb").value, fn = +$("fPrin").value;
@@ -701,14 +702,14 @@ function renderIdeas() {
   const all = allIdeas(), used = new Map();
   all.forEach((i) => i.principles.forEach((n) => used.set(n, (used.get(n) || 0) + 1)));
   const top = [...used.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  $("ideaStats").textContent = all.length ? `${all.length} idea${all.length === 1 ? "" : "s"} using ${used.size} different principle${used.size === 1 ? "" : "s"}${top.length ? ". Most used: " + top.map(([n, c]) => `${pr(n).name} (${c})`).join(", ") : ""}.` : "";
-  const stars = (id, k, v) => `<span class="stars" role="group" aria-label="${k === "nov" ? "Novelty" : "Feasibility"}">${[1, 2, 3, 4, 5].map((s) => `<button type="button" class="${s <= v ? "on" : ""}" data-star="${id}|${k}|${s}" aria-label="${s}">★</button>`).join("")}</span>`;
+  $("ideaStats").textContent = all.length ? `${all.length} ${all.length === 1 ? "idé" : "idéer"} med ${used.size} olika ${used.size === 1 ? "princip" : "principer"}${top.length ? ". Mest använda: " + top.map(([n, c]) => `${pr(n).name} (${c})`).join(", ") : ""}.` : "";
+  const stars = (id, k, v) => `<span class="stars" role="group" aria-label="${k === "nov" ? "Nyhetsvärde" : "Genomförbarhet"}">${[1, 2, 3, 4, 5].map((s) => `<button type="button" class="${s <= v ? "on" : ""}" data-star="${id}|${k}|${s}" aria-label="${s}">★</button>`).join("")}</span>`;
   $("ideaList").innerHTML = L.length ? L.map((i) => `<div class="idea">
       <p>${esc(i.text)}</p>
-      <div class="chips">${i.principles.map((n) => `<button class="chip" type="button" data-p="${n}"><span class="num">${n}</span>${esc(pr(n).name)}</button>`).join("") || `<span class="muted" style="font-size:.85rem">No principle yet</span>`}</div>
-      <div class="row"><span class="rate"><span class="meta">Novelty</span>${stars(i.id, "nov", i.nov)}</span><span class="rate"><span class="meta">Feasible</span>${stars(i.id, "fea", i.fea)}</span></div>
-      <div class="row"><span class="meta">${esc(i.pname)}</span><button class="del" type="button" data-del="${i.id}" aria-label="Delete idea">Delete</button></div></div>`).join("")
-    : `<div class="empty">No ideas here yet. Classify one above, or go to <a href="#solve">Solve</a> and work through a problem.</div>`;
+      <div class="chips">${i.principles.map((n) => `<button class="chip" type="button" data-p="${n}"><span class="num">${n}</span>${esc(pr(n).name)}</button>`).join("") || `<span class="muted" style="font-size:.85rem">Ingen princip än</span>`}</div>
+      <div class="row"><span class="rate"><span class="meta">Nyhet</span>${stars(i.id, "nov", i.nov)}</span><span class="rate"><span class="meta">Genomförbar</span>${stars(i.id, "fea", i.fea)}</span></div>
+      <div class="row"><span class="meta">${esc(i.pname)}</span><button class="del" type="button" data-del="${i.id}" aria-label="Ta bort idén">Ta bort</button></div></div>`).join("")
+    : `<div class="empty">Inga idéer här än. Klassificera en ovan, eller gå till <a href="#solve">Lös</a> och arbeta dig igenom ett problem.</div>`;
 }
 ["fProb", "fPrin", "fSort"].forEach((k) => ($(k).onchange = renderIdeas));
 $("ideaList").addEventListener("click", (e) => {
@@ -716,23 +717,23 @@ $("ideaList").addEventListener("click", (e) => {
   const st = e.target.closest("[data-star]");
   if (st) { const [id, k, v] = st.dataset.star.split("|"); const it = DB.problems.flatMap((x) => x.ideas).find((x) => x.id === id); if (it) { it[k] = it[k] === +v ? 0 : +v; save(); renderIdeas(); } return; }
   const d = e.target.closest("[data-del]");
-  if (d && confirm("Delete this idea?")) { DB.problems.forEach((x) => (x.ideas = x.ideas.filter((i) => i.id !== d.dataset.del))); save(); renderIdeas(); }
+  if (d && confirm("Ta bort idén?")) { DB.problems.forEach((x) => (x.ideas = x.ideas.filter((i) => i.id !== d.dataset.del))); save(); renderIdeas(); }
 });
 function download(name, text, type) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$("exJson").onclick = () => download("triz-ideas.json", JSON.stringify(DB, null, 2), "application/json");
+$("exJson").onclick = () => download("triz-ideer.json", JSON.stringify(DB, null, 2), "application/json");
 $("exMd").onclick = () => {
-  let md = "# TRIZ ideas\n";
+  let md = "# TRIZ-idéer\n";
   DB.problems.forEach((p) => {
     md += `\n## ${p.name}\n\n`;
     if (p.desc) md += p.desc + "\n\n";
-    if (p.ifr.who || p.ifr.does) md += `**Ideal final result:** Ideally, ${p.ifr.who} itself ${p.ifr.does} without ${p.ifr.without}.\n\n`;
-    if (p.type === "tech" && p.imp && p.wor) md += `**Contradiction:** improve ${p.imp} ${pa(p.imp).name}, worsens ${p.wor} ${pa(p.wor).name}\n\n`;
-    if (p.type === "phys" && p.phys.param) md += `**Contradiction:** ${p.phys.param} must be ${p.phys.a} and ${p.phys.b}\n\n`;
-    p.ideas.forEach((i) => (md += `- ${i.text}${i.principles.length ? ` _(${i.principles.map((n) => n + " " + pr(n).name).join(", ")})_` : ""}${i.nov || i.fea ? ` — novelty ${i.nov}/5, feasibility ${i.fea}/5` : ""}\n`));
+    if (p.ifr.who || p.ifr.does) md += `**Idealt slutresultat:** Idealt ska ${p.ifr.who} ${p.ifr.does} på egen hand, utan ${p.ifr.without}.\n\n`;
+    if (p.type === "tech" && p.imp && p.wor) md += `**Motsägelse:** förbättra ${p.imp} ${pa(p.imp).name}, blir sämre ${p.wor} ${pa(p.wor).name}\n\n`;
+    if (p.type === "phys" && p.phys.param) md += `**Motsägelse:** ${p.phys.param} måste vara ${p.phys.a} och ${p.phys.b}\n\n`;
+    p.ideas.forEach((i) => (md += `- ${i.text}${i.principles.length ? ` _(${i.principles.map((n) => n + " " + pr(n).name).join(", ")})_` : ""}${i.nov || i.fea ? ` — nyhet ${i.nov}/5, genomförbarhet ${i.fea}/5` : ""}\n`));
   });
-  download("triz-ideas.md", md, "text/markdown");
+  download("triz-ideer.md", md, "text/markdown");
 };
 $("imJson").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -741,8 +742,8 @@ $("imJson").onchange = async (e) => {
     if (!Array.isArray(d.problems)) throw 0;
     const have = new Set(DB.problems.map((p) => p.id));
     d.problems.forEach((p) => { if (p && p.id && Array.isArray(p.ideas) && !have.has(p.id)) DB.problems.push(p); });
-    save(); renderIdeas(); toast("Imported");
-  } catch (err) { toast("That file could not be read"); }
+    save(); renderIdeas(); toast("Importerat");
+  } catch (err) { toast("Filen gick inte att läsa"); }
   e.target.value = "";
 };
 
